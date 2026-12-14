@@ -1,0 +1,9 @@
+{
+  // Sitio estático de Astro servido como Worker de solo assets (sin código de servidor).
+  "name": "felinas",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

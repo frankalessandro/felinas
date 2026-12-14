@@ -1,0 +1,22 @@
+# Caché de los assets estáticos en Cloudflare (reemplaza los headers que tenía vercel.json).
+# Lo que lleva hash en el nombre no cambia nunca: caché inmutable de un año.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/videos/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/assets/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+/favicon.ico
+  Cache-Control: public, max-age=2592000
+
+/favicon-180.png
+  Cache-Control: public, max-age=2592000
+
+/felinas-og.jpg
+  Cache-Control: public, max-age=2592000

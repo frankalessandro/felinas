@@ -2,8 +2,8 @@
 import { singleClassWhatsappURL } from "../../scripts/whatsapp";
 
 interface Props {
-  /** Disciplinas con clase suelta en el tab actual: Twerk+Urbano muestra ambas, el resto solo Twerk. */
-  disciplines: ("twerk" | "urbano")[];
+  /** Disciplinas con clase suelta en el tab actual: Twerk+Urbano muestra ambas, Twerk solo Twerk y Personalizado la clase personalizada. */
+  disciplines: ("twerk" | "urbano" | "personalizado")[];
 }
 
 const { disciplines } = Astro.props;
@@ -11,6 +11,7 @@ const { disciplines } = Astro.props;
 const catalog = {
   twerk: { name: "Twerk", price: "$30.000", dot: "bg-primary" },
   urbano: { name: "Urbano", price: "$35.000", dot: "bg-felina-morado" },
+  personalizado: { name: "Twerk personalizado", price: "$50.000", dot: "bg-primary" },
 };
 ---
 
