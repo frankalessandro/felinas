@@ -4,7 +4,7 @@
 
 Sitio web oficial de **Pantera Felinas**, academia de danza urbana femenina. Pensado para captar alumnas nuevas: presenta la identidad de la academia, la oferta de clases y membresías, y da acceso directo a agendar una clase gratis por WhatsApp.
 
-🔗 [felinas-web.vercel.app](https://felinas-web.vercel.app/)
+🔗 [felinas-oficial.com](https://felinas-oficial.com/)
 
 ---
 
