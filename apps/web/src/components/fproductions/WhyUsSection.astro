@@ -1,26 +1,38 @@
 ---
-const reasons = [
-  {
-    n: "01",
-    t: "Energía Felina",
-    d: "Una presencia auténtica que conecta con el público y transforma la atmósfera de cada evento.",
-  },
-  {
-    n: "02",
-    t: "Versatilidad",
-    d: "Nos adaptamos a escenarios, marcas, artistas y formatos para que cada presentación tenga identidad propia.",
-  },
-  {
-    n: "03",
-    t: "Profesionalismo",
-    d: "Cada detalle está cuidadosamente preparado para ofrecer una experiencia confiable y de alto nivel.",
-  },
-  {
-    n: "04",
-    t: "Impacto que permanece",
-    d: "Creamos experiencias que no terminan cuando baja el telón; continúan en la memoria del público y en el contenido que sigue circulando.",
-  },
-];
+import { getLang } from "../../i18n";
+
+const es = {
+  kicker: "Por qué elegirnos",
+  eyebrow: "La diferencia está",
+  accent: "EN LOS DETALLES",
+  reasons: [
+    { n: "01", t: "Energía Felina", d: "Una presencia auténtica que conecta con el público y transforma la atmósfera de cada evento." },
+    { n: "02", t: "Versatilidad", d: "Nos adaptamos a escenarios, marcas, artistas y formatos para que cada presentación tenga identidad propia." },
+    { n: "03", t: "Profesionalismo", d: "Cada detalle está cuidadosamente preparado para ofrecer una experiencia confiable y de alto nivel." },
+    {
+      n: "04",
+      t: "Impacto que permanece",
+      d: "Creamos experiencias que no terminan cuando baja el telón; continúan en la memoria del público y en el contenido que sigue circulando.",
+    },
+  ],
+};
+const en: typeof es = {
+  kicker: "Why choose us",
+  eyebrow: "The difference is",
+  accent: "IN THE DETAILS",
+  reasons: [
+    { n: "01", t: "Felina Energy", d: "An authentic presence that connects with the audience and transforms the atmosphere of every event." },
+    { n: "02", t: "Versatility", d: "We adapt to stages, brands, artists and formats so every performance has its own identity." },
+    { n: "03", t: "Professionalism", d: "Every detail is carefully prepared to deliver a reliable, high-level experience." },
+    {
+      n: "04",
+      t: "Impact that lasts",
+      d: "We create experiences that don't end when the curtain falls; they live on in the audience's memory and in the content that keeps circulating.",
+    },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
+const reasons = t.reasons;
 ---
 
 <section id="por-que" class="relative py-24 md:py-36 bg-gradient-to-b from-[#07030b] via-[#0c0512] to-[#07030b] overflow-hidden">
@@ -31,11 +43,11 @@ const reasons = [
   <div class="container px-4 md:px-8 relative z-10">
     <div data-reveal class="mb-16 md:mb-20">
       <p class="font-display font-semibold text-[#ff006a] text-xs tracking-[0.35em] uppercase mb-5 flex items-center gap-3">
-        <span class="w-10 h-px bg-[#ff006a]"></span> Por qué elegirnos
+        <span class="w-10 h-px bg-[#ff006a]"></span> {t.kicker}
       </p>
       <h2 class="text-white">
-        <span class="title-eyebrow">La diferencia está</span>
-        <span class="title-main"><span class="title-accent">EN LOS DETALLES</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main"><span class="title-accent">{t.accent}</span></span>
       </h2>
     </div>
 

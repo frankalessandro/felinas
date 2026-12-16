@@ -1,23 +1,21 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, CalendarCheck, CalendarClock, CalendarPlus, ListChecks, TicketCheck } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
-import { IconTile } from '@/components/brand'
-import { AsyncContent, EmptyState, PageHeader, Skeleton, StatCard, buttonVariants } from '@/components/ui'
+import { ArrowRight, CalendarPlus, ListChecks, TicketCheck } from 'lucide-react'
+import { StreakBadge } from '@/components/gamification'
+import { AsyncContent, EmptyState, PageHeader, SectionTitle, Skeleton, buttonVariants } from '@/components/ui'
 import { useCurrentProfile } from '@/features/auth/hooks/useAuth'
+import { StudentProgressCard } from '@/features/gamification/components/StudentProgressCard'
+import { getStudentProgress } from '@/features/gamification/student'
 import { NoPlanBanner } from '@/features/student-plan/components/NoPlanBanner'
 import { PlanAlertBanner } from '@/features/student-plan/components/PlanAlertBanner'
 import { PlanFrozenBanner } from '@/features/student-plan/components/PlanFrozenBanner'
 import { PlanSummaryCard } from '@/features/student-plan/components/PlanSummaryCard'
 import { useStudentPlans } from '@/features/student-plan/hooks/useStudentPlans'
 import { getActivePlans, getPlanAlerts } from '@/features/student-plan/plans'
-import type { StudentPlan } from '@/features/student-plan/types'
 import { formatters, toAcademyTime } from '@/lib/dates'
 import { getQuotaUsage } from '../quota'
 import { countReservedByPlan } from '../eligibility'
-import { getHistoryStats } from '../history'
-import { useMyPlanBookings, useMyUpcomingBookings } from '../hooks/useBookingQueries'
+import { useMyAttendanceHistory, useMyPlanBookings, useMyUpcomingBookings } from '../hooks/useBookingQueries'
 import { useMinuteClock } from '../hooks/useMinuteClock'
 import type { BookingWithSession } from '../types'
 import { CancelBookingDialog, type CancelTarget } from './CancelBookingDialog'
@@ -48,13 +46,6 @@ function toCancelTarget(booking: BookingWithSession): CancelTarget {
   }
 }
 
-/** Suma de clases disponibles de los paquetes activos; `null` si no hay paquetes con saldo. */
-function sumClassesRemaining(plans: StudentPlan[]): number | null {
-  const packages = plans.filter((plan) => plan.type === 'package' && plan.classesRemaining !== null)
-  if (packages.length === 0) return null
-  return packages.reduce((total, plan) => total + (plan.classesRemaining ?? 0), 0)
-}
-
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -62,23 +53,11 @@ function capitalize(text: string): string {
 function HomeSkeleton() {
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
-        <Skeleton className="h-28" />
+      <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12">
+        <Skeleton className="h-60 rounded-3xl lg:col-span-7" />
+        <Skeleton className="h-80 lg:col-span-5" />
       </div>
-      <Skeleton className="h-52" />
-      <Skeleton className="h-24" />
     </>
-  )
-}
-
-function SectionTitle({ id, icon, children }: { id: string; icon: LucideIcon; children: ReactNode }) {
-  return (
-    <h2 id={id} className="flex items-center gap-2.5 font-display text-base font-bold">
-      <IconTile icon={icon} tone="violeta" size="sm" />
-      {children}
-    </h2>
   )
 }
 
@@ -88,6 +67,7 @@ export function StudentHomeScreen() {
   const plansQuery = useStudentPlans()
   const upcomingQuery = useMyUpcomingBookings()
   const planBookings = useMyPlanBookings()
+  const historyQuery = useMyAttendanceHistory()
   const [cancelTarget, setCancelTarget] = useState<CancelTarget | null>(null)
 
   const plans = plansQuery.data ?? []
@@ -102,9 +82,7 @@ export function StudentHomeScreen() {
   const error = plansQuery.error ?? upcomingQuery.error ?? planBookings.error
 
   const hasBanners = alerts.length > 0 || activePlans.some((plan) => plan.isFrozen)
-  const classesRemaining = sumClassesRemaining(activePlans)
-  const attendedThisMonth = getHistoryStats(planBookings.bookings, now).attendedThisMonth
-  const nextStart = nextClass?.session.starts_at
+  const progress = getStudentProgress(historyQuery.data ?? [], activePlans, now)
 
   return (
     <div className="flex animate-fade-up flex-col gap-6">
@@ -115,40 +93,20 @@ export function StudentHomeScreen() {
           accent={getFirstName(profile.full_name, profile.email)}
           description={capitalize(formatters.fullDate(now))}
           actions={
-            <Link to="/student/book" className={buttonVariants({ size: 'lg', className: 'w-full sm:w-auto' })}>
-              <CalendarPlus className="size-5" aria-hidden />
-              Reservar clase
-            </Link>
+            <div className="flex w-full items-center gap-3 sm:w-auto">
+              {!historyQuery.isPending && (
+                <StreakBadge count={progress.streak} active={progress.streak > 0 && progress.streakSafeThisWeek} className="shrink-0" />
+              )}
+              <Link to="/student/book" className={buttonVariants({ size: 'lg', className: 'flex-1 sm:flex-none' })}>
+                <CalendarPlus className="size-5" aria-hidden />
+                Reservar clase
+              </Link>
+            </div>
           }
         />
       </div>
 
       <AsyncContent isLoading={isLoading} error={error} onRetry={() => void Promise.all([plansQuery.refetch(), upcomingQuery.refetch(), planBookings.refetch()])} loading={<HomeSkeleton />}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          <StatCard
-            icon={TicketCheck}
-            tone="rosa"
-            label="Clases restantes"
-            value={classesRemaining ?? '—'}
-            hint={classesRemaining === null ? 'Tu plan no es por paquete' : 'En tus paquetes activos'}
-          />
-          <StatCard
-            icon={CalendarClock}
-            tone="violeta"
-            label="Próxima clase"
-            value={nextStart ? formatters.time(nextStart) : '—'}
-            hint={nextStart ? capitalize(`${formatters.weekdayLong(nextStart)} ${formatters.dayNumber(nextStart)}`) : 'Sin reservas'}
-          />
-          <StatCard
-            icon={CalendarCheck}
-            tone="ok"
-            label="Asistidas este mes"
-            value={attendedThisMonth}
-            hint="Clases que ya tomaste"
-            className="col-span-2 sm:col-span-1"
-          />
-        </div>
-
         {hasBanners && (
           <div className="flex flex-col gap-3">
             {activePlans.filter((plan) => plan.isFrozen).map((plan) => (
@@ -160,8 +118,8 @@ export function StudentHomeScreen() {
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="flex flex-col gap-6 lg:col-span-7">
+        <div className="flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
+          <div className="order-1 lg:col-span-7 lg:col-start-1 lg:row-start-1">
             {nextClass ? (
               <NextClassCard booking={nextClass} now={now} onCancel={(booking) => setCancelTarget(toCancelTarget(booking))} />
             ) : (
@@ -176,21 +134,23 @@ export function StudentHomeScreen() {
                 }
               />
             )}
-
-            {otherBookings.length > 0 && (
-              <section aria-labelledby="upcoming-heading" className="flex flex-col gap-3">
-                <SectionTitle id="upcoming-heading" icon={ListChecks}>
-                  Tus próximas reservas
-                </SectionTitle>
-                <UpcomingBookingsList bookings={otherBookings} onCancel={(booking) => setCancelTarget(toCancelTarget(booking))} />
-              </section>
-            )}
           </div>
 
-          <section aria-labelledby="plan-heading" className="flex flex-col gap-3 lg:col-span-5">
-            <SectionTitle id="plan-heading" icon={TicketCheck}>
-              Tu plan
-            </SectionTitle>
+          <StudentProgressCard progress={progress} className="order-2 lg:col-span-5 lg:col-start-8 lg:row-span-3 lg:row-start-1" />
+
+          <section aria-labelledby="plan-heading" className="order-3 flex flex-col gap-3 lg:col-span-7 lg:col-start-1 lg:row-start-2">
+            <SectionTitle
+              id="plan-heading"
+              icon={TicketCheck}
+              tone="rosa"
+              title="Tu plan"
+              aside={
+                <Link to="/student/plan" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-rosa-hover underline-offset-4 hover:underline">
+                  Ver detalle
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+              }
+            />
             {activePlans.length === 0 ? (
               <NoPlanBanner />
             ) : (
@@ -203,11 +163,14 @@ export function StudentHomeScreen() {
                 />
               ))
             )}
-            <Link to="/student/plan" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-rosa-hover underline-offset-4 hover:underline">
-              Ver detalle de mi plan
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
           </section>
+
+          {otherBookings.length > 0 && (
+            <section aria-labelledby="upcoming-heading" className="order-4 flex flex-col gap-3 lg:col-span-7 lg:col-start-1 lg:row-start-3">
+              <SectionTitle id="upcoming-heading" icon={ListChecks} tone="violeta" title="Tus próximas reservas" description={`${otherBookings.length} más en camino`} />
+              <UpcomingBookingsList bookings={otherBookings} onCancel={(booking) => setCancelTarget(toCancelTarget(booking))} />
+            </section>
+          )}
         </div>
       </AsyncContent>
 

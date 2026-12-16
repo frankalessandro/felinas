@@ -16,19 +16,19 @@ export function Illustration({ name, className }: IllustrationProps) {
   const id = useId()
   const stroke = `url(#${id}-stroke)`
   return (
-    <svg viewBox="0 0 160 120" aria-hidden className={cn('h-28 w-auto', className)} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 160 120" aria-hidden className={cn('h-24 w-auto animate-[fade-up_0.6s_var(--ease-stage)_both] [&>g]:origin-center', className)} fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <linearGradient id={`${id}-stroke`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="var(--color-rosa-hover)" />
           <stop offset="100%" stopColor="var(--color-violeta)" />
         </linearGradient>
         <radialGradient id={`${id}-halo`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--color-rosa)" stopOpacity="0.22" />
+          <stop offset="0%" stopColor="var(--color-rosa)" stopOpacity="0.16" />
           <stop offset="100%" stopColor="var(--color-rosa)" stopOpacity="0" />
         </radialGradient>
       </defs>
       <ellipse cx="80" cy="62" rx="64" ry="50" fill={`url(#${id}-halo)`} />
-      <g stroke={stroke} strokeWidth="3">{SHAPES[name]}</g>
+      <g stroke={stroke} strokeWidth="2.25">{SHAPES[name]}</g>
       <Sparkle x={128} y={24} />
       <Sparkle x={30} y={92} small />
     </svg>

@@ -99,12 +99,14 @@ Cuando el usuario responda, deja la regla documentada en la sección 4 de este a
   - **Profe:** solo ve nombre, celular y foto de quienes reservaron en sus clases (RPC `student_contacts`), no la fila completa de `profiles`.
   - **No hay rol staff/recepción** por ahora. Si llega, se agrega aparte.
   - **Auditoría:** aprobaciones, cambios de rol/estado, pagos y anulaciones, planes (asignar, congelar, cancelar, precio) y clases canceladas quedan en `audit_log` (pantalla Admin → Actividad). Lo escriben triggers; nadie lo edita ni lo borra.
-  - No existe "ver como" otro rol en la app. Para probar roles se usan los usuarios de prueba de `docker/` (`admin@` = super admin, `admin2@` = admin, `profe@`, `alumna1-3@`).
+  - No existe "ver como" otro rol en la app. Para probar roles se usan los usuarios de prueba de `docker/` (`admin@` = super admin, `admin2@` = admin, `profe@`, `alumna1-3@`), entrando por URL con `?as=` en `pnpm dev` (ver `docker/README.md`). Producción siempre exige login.
 - 2026-09-29: **Mes calendario:** Mae organiza todo al inicio de cada mes. Los planes se asignan por mes calendario (vencen el último día del mes); los horarios cambian cada mes. Clases sobrantes al final del mes **se pierden** (no se acumulan). _Supuesto: si se asigna a mitad de mes, recibe el plan completo y vence igual a fin de mes; confirmar si se prorratea._
 - 2026-09-29: **Catálogo real (de felinas-web):** categorías Twerk y Urbano (Hip Hop/Breaking). Planes combo con cupo por categoría: Despierta 4 clases (3 Twerk + 1 Urbano) $120.000 · Instinto 6 (3+3) $165.000 · Alfa 8 (libre) $210.000 · Ruge y Fluye 12 (libre) $260.000. Twerk: Tic Toc 6 grupales $135.000 · Shake personalizado individual $200.000 · Jiggle personalizado intensivo $360.000. Urbano: Base 4 $130.000 · Intermedio 6 $180.000 · Plus 8 $225.000. Clase suelta: Twerk $30.000 · Urbano $35.000. Grupos de **máximo 6** personas.
 - 2026-09-29: **Congelar plan** es opcional: mientras está congelado no se puede reservar y, al descongelar, el vencimiento se corre los días congelados.
 - 2026-09-29: **Pagos:** se registran manualmente (efectivo, Nequi, transferencia…) con comprobante opcional. Cada plan asignado tiene un valor a pagar; saldo = valor − pagos.
 - 2026-09-29: **Registro de primer ingreso:** nombre, celular, fecha de cumpleaños, aceptación obligatoria de tratamiento de datos (Ley 1581) y autorización opcional de uso de imagen.
+
+- 2026-12-15: **Gamificación** para alumnas, profes y admin, **solo reconocimiento**: rachas, niveles, insignias y metas se derivan de datos que ya existen (asistencia, reservas, pagos). No dan premios, descuentos ni clases gratis, y no cambian el cobro. **Sin rankings**: cada alumna solo ve su propio progreso, nunca el de otras.
 
 <!-- Ejemplo:
 - 2026-10-01: la cancelación sin penalización es hasta 2 horas antes de la clase.
@@ -215,8 +217,9 @@ Organiza por **feature**, no por tipo de archivo.
 - Ante un error, corregirlo primero y explicar luego.
 - Si algo es ambiguo o afecta reglas de negocio, **preguntar** (ver sección 2).
 - No instalar dependencias nuevas sin justificar por qué.
-- Migraciones de Supabase siempre como archivos versionados en `supabase/migrations/`, nunca cambios manuales sin registrar.
-- Regenerar los tipos de Supabase después de cada migración.
+- Migraciones de Supabase siempre como archivos versionados en `supabase/migrations/`, nunca cambios manuales sin registrar. Flujo: `supabase migration new` → `pnpm db:reset` → test en `supabase/tests/` → `pnpm db:test` → `pnpm db:types` → `pnpm db:push` antes de desplegar (detalle en `supabase/README.md`).
+- Una migración ya aplicada en producción no se edita: se corrige con otra. Las migraciones son esquema y reglas; los datos del catálogo van en `seed.sql` y lo operativo se crea desde la app.
+- Regenerar los tipos de Supabase después de cada migración (`pnpm db:types`).
 - Datos de prueba en un seed reproducible, sin datos reales de estudiantes.
 - No exponer secretos: variables en `.env`, con `.env.example` sin valores reales.
 

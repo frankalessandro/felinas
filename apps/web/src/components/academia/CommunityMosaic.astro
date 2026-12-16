@@ -11,13 +11,59 @@ import grupoTwerkExpedition from "../../assets/academia/comunidad-2.webp";
 import grupoNoche from "../../assets/academia/comunidad-3.webp";
 import posterMemorias from "../../assets/academia/video-memorias.webp";
 import posterCypher from "../../assets/academia/video-cypher.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  kicker: "Nuestra esencia",
+  eyebrow: "Más que una academia",
+  accent: "UNA COMUNIDAD",
+  body: "Felinas nació con la idea de crear un espacio donde las personas puedan expresarse con libertad, fortalecer su confianza y descubrir nuevas formas de conectar a través de la danza. Un lugar donde cada proceso es bienvenido, sin importar la experiencia o el nivel.",
+  values: ["Empoderamiento femenino", "Autoconfianza sin límites", "Conexión con tu cuerpo", "Comunidad auténtica"],
+  stats: { years: "Años de experiencia", personal: "Enfoque personalizado", styles: "Estilos de danza", weekly: "Clases semanales" },
+  tiles: {
+    escenarioFrente: { caption: "Pisando tarima", alt: "Bailarina de Felinas sobre la tarima con el público alrededor" },
+    cypherBn: { alt: "Bailarina de Felinas en el cypher, en blanco y negro" },
+    circuloParque: { caption: "Círculo en el parque", alt: "Círculo de comunidad Felinas sentada en el parque" },
+    escenarioEspalda: { caption: "Sin miedo al escenario", alt: "Bailarina de Felinas de espaldas en el escenario" },
+    sonrisaParque: { alt: "Alumna de Felinas sonriendo en pleno cypher" },
+    videoCypher: { title: "Cypher en la cancha", alt: "Ver el video del cypher de la comunidad Felinas" },
+    grupoEstudio: { caption: "Siempre en equipo", alt: "Alumnas de Felinas posando juntas en el estudio" },
+    grupoTwerkExpedition: { caption: "Twerk Expedition", alt: "Grupo de Felinas en el Twerk Expedition" },
+    grupoNoche: { caption: "Twerk al parque", alt: "Comunidad Felinas reunida de noche en la cancha" },
+    cypherSuelo: { caption: "Dándolo todo en una salida", alt: "Bailarina en el suelo durante un cypher con el público alrededor" },
+    videoMemorias: { title: "Memorias Felinas", alt: "Ver el video de memorias de la comunidad Felinas" },
+  },
+};
+const en: typeof es = {
+  kicker: "Our essence",
+  eyebrow: "More than an academy",
+  accent: "A COMMUNITY",
+  body: "Felinas was born from the idea of creating a space where people can express themselves freely, build their confidence and discover new ways to connect through dance. A place where every journey is welcome, whatever your experience or level.",
+  values: ["Female empowerment", "Limitless self-confidence", "Connection with your body", "Authentic community"],
+  stats: { years: "Years of experience", personal: "Personalized approach", styles: "Dance styles", weekly: "Weekly classes" },
+  tiles: {
+    escenarioFrente: { caption: "Owning the stage", alt: "Felinas dancer on stage with the crowd around her" },
+    cypherBn: { alt: "Felinas dancer in the cypher, in black and white" },
+    circuloParque: { caption: "Circle in the park", alt: "Felinas community sitting in a circle in the park" },
+    escenarioEspalda: { caption: "No stage fright", alt: "Felinas dancer on stage, seen from behind" },
+    sonrisaParque: { alt: "Felinas student smiling in the middle of a cypher" },
+    videoCypher: { title: "Cypher on the court", alt: "Watch the Felinas community cypher video" },
+    grupoEstudio: { caption: "Always a team", alt: "Felinas students posing together in the studio" },
+    grupoTwerkExpedition: { caption: "Twerk Expedition", alt: "Felinas group at the Twerk Expedition" },
+    grupoNoche: { caption: "Twerk in the park", alt: "Felinas community gathered at night on the court" },
+    cypherSuelo: { caption: "Giving it all on an outing", alt: "Dancer on the floor during a cypher with the crowd around her" },
+    videoMemorias: { title: "Felinas Memories", alt: "Watch the Felinas community memories video" },
+  },
+};
+const tx = getLang(Astro) === "en" ? en : es;
+const tt = tx.tiles;
 
 /** Iconos de los valores: trazos SVG 24x24 (estilo lucide), un solo <svg> para los cuatro. */
 const values = [
-  { label: "Empoderamiento femenino", paths: ["M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"] },
-  { label: "Autoconfianza sin límites", paths: ["M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"] },
-  { label: "Conexión con tu cuerpo", paths: ["M9 18V5l12-2v13", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"] },
-  { label: "Comunidad auténtica", paths: ["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M22 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"] },
+  { label: tx.values[0], paths: ["M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"] },
+  { label: tx.values[1], paths: ["M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"] },
+  { label: tx.values[2], paths: ["M9 18V5l12-2v13", "M3 18a3 3 0 1 0 6 0a3 3 0 1 0-6 0", "M15 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0"] },
+  { label: tx.values[3], paths: ["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0", "M22 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"] },
 ];
 
 type Stat = { value: number; suffix: string; label: string };
@@ -41,19 +87,19 @@ type Tile =
  *           los videos se descargan solo al abrirlos (lightbox compartido).
  */
 const tiles: Tile[] = [
-  { kind: "photo", img: escenarioFrente, caption: "Pisando tarima", alt: "Bailarina de Felinas sobre la tarima con el público alrededor", cell: "row-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-5" },
-  { kind: "photo", img: cypherBn, alt: "Bailarina de Felinas en el cypher, en blanco y negro", cell: "lg:col-start-10 lg:col-span-3 lg:row-start-1 lg:row-span-3", stat: { value: 9, suffix: "+", label: "Años de experiencia" } },
-  { kind: "stat", stat: { value: 80, suffix: "%", label: "Enfoque personalizado" }, tone: "pink", bar: true, cell: "lg:col-start-10 lg:col-span-3 lg:row-start-4 lg:row-span-2" },
-  { kind: "photo", img: circuloParque, caption: "Círculo en el parque", alt: "Círculo de comunidad Felinas sentada en el parque", cell: "col-span-2 lg:col-start-1 lg:col-span-4 lg:row-start-6 lg:row-span-3" },
-  { kind: "photo", img: escenarioEspalda, caption: "Sin miedo al escenario", alt: "Bailarina de Felinas de espaldas en el escenario", cell: "row-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-6 lg:row-span-5" },
-  { kind: "stat", stat: { value: 5, suffix: "", label: "Estilos de danza" }, tone: "light", cell: "lg:col-start-5 lg:col-span-2 lg:row-start-6 lg:row-span-3" },
-  { kind: "photo", img: sonrisaParque, alt: "Alumna de Felinas sonriendo en pleno cypher", pos: "object-[50%_25%]", cell: "lg:col-start-1 lg:col-span-6 lg:row-start-9 lg:row-span-2", stat: { value: 5, suffix: "", label: "Clases semanales" } },
-  { kind: "video", poster: posterCypher, file: "comunidad-cypher", title: "Cypher en la cancha", alt: "Ver el video del cypher de la comunidad Felinas", pos: "object-[50%_35%]", cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-10 lg:col-span-3 lg:row-start-6 lg:row-span-5" },
-  { kind: "photo", img: grupoEstudio, caption: "Siempre en equipo", alt: "Alumnas de Felinas posando juntas en el estudio", cell: "col-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-14 lg:row-span-2" },
-  { kind: "photo", img: grupoTwerkExpedition, caption: "Twerk Expedition", alt: "Grupo de Felinas en el Twerk Expedition", cell: "col-span-2 lg:col-start-10 lg:col-span-3 lg:row-start-14 lg:row-span-2" },
-  { kind: "photo", img: grupoNoche, caption: "Twerk al parque", alt: "Comunidad Felinas reunida de noche en la cancha", cell: "col-span-2 lg:col-start-7 lg:col-span-6 lg:row-start-11 lg:row-span-3" },
-  { kind: "photo", img: cypherSuelo, caption: "Dándolo todo en una salida", alt: "Bailarina en el suelo durante un cypher con el público alrededor", pos: "object-[50%_70%]", cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-1 lg:col-span-3 lg:row-start-11 lg:row-span-5" },
-  { kind: "video", poster: posterMemorias, file: "comunidad-memorias", title: "Memorias Felinas", alt: "Ver el video de memorias de la comunidad Felinas", cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-4 lg:col-span-3 lg:row-start-11 lg:row-span-5" },
+  { kind: "photo", img: escenarioFrente, ...tt.escenarioFrente, cell: "row-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-1 lg:row-span-5" },
+  { kind: "photo", img: cypherBn, ...tt.cypherBn, cell: "lg:col-start-10 lg:col-span-3 lg:row-start-1 lg:row-span-3", stat: { value: 9, suffix: "+", label: tx.stats.years } },
+  { kind: "stat", stat: { value: 80, suffix: "%", label: tx.stats.personal }, tone: "pink", bar: true, cell: "lg:col-start-10 lg:col-span-3 lg:row-start-4 lg:row-span-2" },
+  { kind: "photo", img: circuloParque, ...tt.circuloParque, cell: "col-span-2 lg:col-start-1 lg:col-span-4 lg:row-start-6 lg:row-span-3" },
+  { kind: "photo", img: escenarioEspalda, ...tt.escenarioEspalda, cell: "row-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-6 lg:row-span-5" },
+  { kind: "stat", stat: { value: 5, suffix: "", label: tx.stats.styles }, tone: "light", cell: "lg:col-start-5 lg:col-span-2 lg:row-start-6 lg:row-span-3" },
+  { kind: "photo", img: sonrisaParque, ...tt.sonrisaParque, pos: "object-[50%_25%]", cell: "lg:col-start-1 lg:col-span-6 lg:row-start-9 lg:row-span-2", stat: { value: 5, suffix: "", label: tx.stats.weekly } },
+  { kind: "video", poster: posterCypher, file: "comunidad-cypher", ...tt.videoCypher, pos: "object-[50%_35%]", cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-10 lg:col-span-3 lg:row-start-6 lg:row-span-5" },
+  { kind: "photo", img: grupoEstudio, ...tt.grupoEstudio, cell: "col-span-2 lg:col-start-7 lg:col-span-3 lg:row-start-14 lg:row-span-2" },
+  { kind: "photo", img: grupoTwerkExpedition, ...tt.grupoTwerkExpedition, cell: "col-span-2 lg:col-start-10 lg:col-span-3 lg:row-start-14 lg:row-span-2" },
+  { kind: "photo", img: grupoNoche, ...tt.grupoNoche, cell: "col-span-2 lg:col-start-7 lg:col-span-6 lg:row-start-11 lg:row-span-3" },
+  { kind: "photo", img: cypherSuelo, ...tt.cypherSuelo, pos: "object-[50%_70%]", cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-1 lg:col-span-3 lg:row-start-11 lg:row-span-5" },
+  { kind: "video", poster: posterMemorias, file: "comunidad-memorias", ...tt.videoMemorias, cell: "col-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:col-start-4 lg:col-span-3 lg:row-start-11 lg:row-span-5" },
 ];
 ---
 
@@ -71,14 +117,13 @@ const tiles: Tile[] = [
         <span class="logo-mark absolute right-4 top-4 sm:right-6 sm:top-6 h-24 w-28 sm:h-32 sm:w-36 lg:h-36 lg:w-40 pointer-events-none" aria-hidden="true"></span>
 
         <div class="relative">
-          <p class="font-display font-semibold text-primary text-xs tracking-[0.4em] uppercase mb-3">Nuestra esencia</p>
+          <p class="font-display font-semibold text-primary text-xs tracking-[0.4em] uppercase mb-3">{tx.kicker}</p>
           <h2 class="text-foreground mb-4 lg:mb-5 [&_.title-main]:text-[clamp(2rem,9.2vw,3.2rem)] lg:[&_.title-main]:text-[clamp(2.8rem,4.8vw,4.4rem)] [&_.title-eyebrow]:text-[clamp(0.8rem,3.4vw,1.1rem)] lg:[&_.title-eyebrow]:text-[clamp(0.9rem,1.4vw,1.2rem)]">
-            <span class="title-eyebrow">Más que una academia</span>
-            <span class="title-main"><span class="title-accent">UNA COMUNIDAD</span></span>
+            <span class="title-eyebrow">{tx.eyebrow}</span>
+            <span class="title-main"><span class="title-accent">{tx.accent}</span></span>
           </h2>
           <p class="text-sm sm:text-base xl:text-lg text-muted-foreground leading-relaxed font-light max-w-lg">
-            Felinas nació con la idea de crear un espacio donde las personas puedan expresarse con libertad, fortalecer su confianza y descubrir nuevas formas de conectar a través de la danza.
-            Un lugar donde cada proceso es bienvenido, sin importar la experiencia o el nivel.
+            {tx.body}
           </p>
         </div>
 

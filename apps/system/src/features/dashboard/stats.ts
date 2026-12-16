@@ -6,10 +6,6 @@ function activeGroupSessions(sessions: SessionWithDetails[]): SessionWithDetails
   return sessions.filter((s) => s.status === 'scheduled' && s.kind === 'group')
 }
 
-export function countScheduled(sessions: SessionWithDetails[]): number {
-  return sessions.filter((s) => s.status === 'scheduled').length
-}
-
 export function countBookings(sessions: SessionWithDetails[]): number {
   return sessions.filter((s) => s.status === 'scheduled').reduce((sum, s) => sum + s.booked_count, 0)
 }

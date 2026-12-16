@@ -27,7 +27,11 @@ export interface NavItem {
   primary?: boolean
   /** Grupo en la barra lateral. */
   section: NavSection
+  /** Contador que se pinta sobre el ítem (ej. cuentas por aprobar). */
+  badge?: NavBadge
 }
+
+export type NavBadge = 'pendingUsers'
 
 export type NavSection = 'general' | 'negocio' | 'academia'
 
@@ -49,7 +53,7 @@ export const NAVIGATION: Record<UserRole, NavItem[]> = {
     { to: '/admin/teachers', label: 'Profes', icon: UserRound, section: 'academia' },
     { to: '/admin/classes', label: 'Clases', icon: Layers, section: 'academia' },
     { to: '/admin/plans', label: 'Planes', icon: Ticket, section: 'academia' },
-    { to: '/admin/users', label: 'Solicitudes', icon: UserCheck, section: 'academia' },
+    { to: '/admin/users', label: 'Solicitudes', icon: UserCheck, section: 'academia', badge: 'pendingUsers' },
   ],
   teacher: [
     { to: '/teacher', label: 'Inicio', icon: Home, exact: true, section: 'general' },
@@ -65,17 +69,19 @@ export const NAVIGATION: Record<UserRole, NavItem[]> = {
   ],
 }
 
-/** Ítems del dock móvil además de la acción estrella; el resto vive en el menú completo. */
-export const MOBILE_DOCK_SIDE_ITEMS = 2
+/** Ítems del dock móvil a la izquierda de la acción estrella. */
+const DOCK_LEFT_ITEMS = 2
+/** A la derecha va uno más y el botón "Más" (todo el menú, perfil y cerrar sesión). */
+const DOCK_RIGHT_ITEMS = 1
 
-/** Para el dock móvil: la acción estrella al centro y dos ítems a cada lado. */
+/** Para el dock móvil: dos ítems, la acción estrella al centro, un ítem y "Más". */
 export function getDockItems(items: NavItem[]): { left: NavItem[]; primary: NavItem | null; right: NavItem[] } {
   const primary = items.find((item) => item.primary) ?? null
   const others = items.filter((item) => item !== primary)
   return {
-    left: others.slice(0, MOBILE_DOCK_SIDE_ITEMS),
+    left: others.slice(0, DOCK_LEFT_ITEMS),
     primary,
-    right: others.slice(MOBILE_DOCK_SIDE_ITEMS, MOBILE_DOCK_SIDE_ITEMS * 2),
+    right: others.slice(DOCK_LEFT_ITEMS, DOCK_LEFT_ITEMS + DOCK_RIGHT_ITEMS),
   }
 }
 

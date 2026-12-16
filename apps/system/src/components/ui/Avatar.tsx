@@ -18,6 +18,22 @@ function getInitials(name: string): string {
     .join('')
 }
 
+/** Tonos suaves para las iniciales: cada persona conserva siempre el mismo, según su nombre. */
+const INITIAL_TONES = [
+  'bg-rosa/15 text-rosa-hover',
+  'bg-violeta/15 text-violeta',
+  'bg-cian/15 text-cian',
+  'bg-ambar/15 text-ambar',
+  'bg-ok/15 text-ok',
+  'bg-[#ff8fb8]/15 text-[#ff8fb8]',
+] as const
+
+function getInitialTone(name: string): string {
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
+  return INITIAL_TONES[hash % INITIAL_TONES.length] ?? INITIAL_TONES[0]
+}
+
 export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const showImage = Boolean(src) && failedSrc !== src
@@ -27,7 +43,8 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
       role="img"
       aria-label={name}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-line-strong bg-gradient-felinas font-display font-extrabold text-white',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-display font-bold ring-1 ring-inset ring-white/[0.06]',
+        !showImage && getInitialTone(name),
         sizes[size],
         className,
       )}

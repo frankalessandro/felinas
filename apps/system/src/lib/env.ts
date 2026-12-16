@@ -25,7 +25,20 @@ export type Env =
   | { useLocalDb: true; postgrestUrl: string; localUser: string; localJwtSecret: string }
 
 function parseEnv(): Env {
-  const raw = import.meta.env
+  // Variables una por una (no `import.meta.env` entero): así el build solo incrusta las que usa, y las
+  // del modo local no llegan al bundle de producción aunque estén en el `.env` de quien compila.
+  const raw = {
+    VITE_SUPABASE_URL: import.meta.env.VITE_SUPABASE_URL,
+    VITE_SUPABASE_PUBLISHABLE_KEY: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    ...(import.meta.env.DEV
+      ? {
+          VITE_USE_LOCAL_DB: import.meta.env.VITE_USE_LOCAL_DB,
+          VITE_POSTGREST_URL: import.meta.env.VITE_POSTGREST_URL,
+          VITE_LOCAL_USER: import.meta.env.VITE_LOCAL_USER,
+          VITE_LOCAL_JWT_SECRET: import.meta.env.VITE_LOCAL_JWT_SECRET,
+        }
+      : {}),
+  }
   // El modo local solo existe en desarrollo: un build de producción nunca lo activa, aunque la variable llegue.
   const useLocalDb = baseSchema.parse(raw).VITE_USE_LOCAL_DB && import.meta.env.DEV
 

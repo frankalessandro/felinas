@@ -14,9 +14,25 @@ import LoadingScreen from "../components/shared/LoadingScreen.astro";
 import ReelLightbox from "../components/shared/ReelLightbox.astro";
 import maeHeroImg from "../assets/academia/mae-hero.webp";
 import maePantherImg from "../assets/academia/mae-panther-hero.webp";
+import { getLang } from "../i18n";
+import { academyLd } from "../data/business";
+
+const es = {
+  title: "Felinas Academia — Clases de danza urbana, twerk y hip hop",
+  description: "Academia de danza urbana para mujeres: twerk, hip hop, breaking y más. Clases grupales, personalizadas y membresías mensuales.",
+};
+const en: typeof es = {
+  title: "Felinas Academy — Urban dance, twerk and hip hop classes",
+  description: "Urban dance academy for women: twerk, hip hop, breaking and more. Group classes, private lessons and monthly memberships.",
+};
+const t = getLang(Astro) === "en" ? en : es;
 ---
 
-<Layout title="Felinas Academia — Clases de danza urbana, twerk y hip hop">
+<Layout
+  title={t.title}
+  description={t.description}
+  jsonLd={academyLd(getLang(Astro), new URL(Astro.url.pathname, Astro.site).href)}
+>
   <LoadingScreen />
   <div class="academia-page min-h-screen bg-black">
     <SiteNav side="academia" />
@@ -44,6 +60,10 @@ import maePantherImg from "../assets/academia/mae-panther-hero.webp";
   import { revealPage } from "../scripts/loader";
   import { initReels } from "../scripts/reels";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { LANG_CHANGE } from "../scripts/langSwap";
+
+  // Al cambiar de idioma los textos cambian de largo y con ellos las alturas: se remide una vez.
+  window.addEventListener(LANG_CHANGE, () => ScrollTrigger.refresh());
 
   // initReveals()/initSlideReveals() ocultan sus elementos YA (gsap.set, sin medir
   // layout): tiene que pasar antes del primer paint o el usuario ve el contenido

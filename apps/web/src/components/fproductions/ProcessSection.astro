@@ -1,13 +1,54 @@
 ---
 import { Image } from "astro:assets";
 import posterReel6818 from "../../assets/fproductions/posters/reel-6818.webp";
+import { getLang } from "../../i18n";
 
-const steps = [
-  { t: "Conversamos tu idea",     d: "Nos cuentas qué evento tienes, la fecha y la vibra que buscas. Sin compromiso." },
-  { t: "Diseñamos el concepto",   d: "Proponemos formato, música, vestuario y duración pensados para tu público." },
-  { t: "Ensayamos y producimos",  d: "Coordinamos cada detalle técnico con tu equipo y dejamos todo listo." },
-  { t: "Brillamos en tu evento",  d: "Llegamos, encendemos la escena y te acompañamos de principio a fin." },
-];
+const es = {
+  kicker: "Show de principio a fin",
+  line1: "ASÍ",
+  line2: "TRABAJAMOS",
+  body: "No te dejamos solos. Desde el primer mensaje hasta el último aplauso, estamos contigo.",
+  videoAlt: "Ensayo, montaje y show de F Productions en una sola presentación",
+  videoTitle: "De ensayo a escenario",
+  videoKicker: "Una presentación completa",
+  sound: "Con sonido · 1 min",
+  play: "Reproducir con sonido",
+  steps: [
+    { t: "Conversamos tu idea", d: "Nos cuentas qué evento tienes, la fecha y la vibra que buscas. Sin compromiso." },
+    { t: "Diseñamos el concepto", d: "Proponemos formato, música, vestuario y duración pensados para tu público." },
+    { t: "Ensayamos y producimos", d: "Coordinamos cada detalle técnico con tu equipo y dejamos todo listo." },
+    { t: "Brillamos en tu evento", d: "Llegamos, encendemos la escena y te acompañamos de principio a fin." },
+  ],
+  chapters: [
+    { t: "Ensayo", d: "Coreografía, formaciones y música hasta que sale sola." },
+    { t: "Montaje", d: "Llegamos al lugar, revisamos escenario, luces y sonido." },
+    { t: "Show", d: "Encendemos la escena frente a tu público." },
+  ],
+};
+const en: typeof es = {
+  kicker: "A show from start to finish",
+  line1: "HOW",
+  line2: "WE WORK",
+  body: "We don't leave you on your own. From the first message to the last round of applause, we're with you.",
+  videoAlt: "F Productions rehearsal, setup and show in a single performance",
+  videoTitle: "From rehearsal to stage",
+  videoKicker: "A complete performance",
+  sound: "With sound · 1 min",
+  play: "Play with sound",
+  steps: [
+    { t: "We talk through your idea", d: "Tell us about your event, the date and the vibe you're after. No commitment." },
+    { t: "We design the concept", d: "We propose format, music, wardrobe and length, all designed for your audience." },
+    { t: "We rehearse and produce", d: "We coordinate every technical detail with your team and get everything ready." },
+    { t: "We shine at your event", d: "We arrive, light up the stage and stay with you from start to finish." },
+  ],
+  chapters: [
+    { t: "Rehearsal", d: "Choreography, formations and music until it flows on its own." },
+    { t: "Setup", d: "We arrive at the venue and check the stage, lights and sound." },
+    { t: "Show", d: "We light up the stage in front of your audience." },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
+const steps = t.steps;
 
 /**
  * El clip recorre ensayo → montaje → show, que es lo que pasa en los pasos 3 y 4. Cada etapa
@@ -16,9 +57,9 @@ const steps = [
  * que prev/next lo mezcle con las otras secciones.
  */
 const chapters = [
-  { n: "01", t: "Ensayo",  d: "Coreografía, formaciones y música hasta que sale sola.", steps: "2" },
-  { n: "02", t: "Montaje", d: "Llegamos al lugar, revisamos escenario, luces y sonido.", steps: "2" },
-  { n: "03", t: "Show",    d: "Encendemos la escena frente a tu público.", steps: "3" },
+  { n: "01", ...t.chapters[0], steps: "2" },
+  { n: "02", ...t.chapters[1], steps: "2" },
+  { n: "03", ...t.chapters[2], steps: "3" },
 ];
 ---
 
@@ -36,14 +77,14 @@ const chapters = [
     <!-- ── Header ── -->
     <div data-reveal class="pt-28 md:pt-44 pb-16 md:pb-24">
       <p class="font-display font-semibold text-purple-400 text-xs tracking-[0.35em] uppercase mb-6 flex items-center gap-3">
-        <span class="w-10 h-px bg-purple-400/50"></span> Show de principio a fin
+        <span class="w-10 h-px bg-purple-400/50"></span> {t.kicker}
       </p>
       <h2 class="max-w-full text-white">
-        <span class="title-main" style="font-size: clamp(2rem, 11.5vw, 7rem);">ASÍ</span>
-        <span class="title-main break-words" style="font-size: clamp(2rem, 11.5vw, 7rem);"><span class="title-accent">TRABAJAMOS</span></span>
+        <span class="title-main" style="font-size: clamp(2rem, 11.5vw, 7rem);">{t.line1}</span>
+        <span class="title-main break-words" style="font-size: clamp(2rem, 11.5vw, 7rem);"><span class="title-accent">{t.line2}</span></span>
       </h2>
       <p class="text-white/60 text-base md:text-lg mt-8 max-w-md leading-relaxed">
-        No te dejamos solos. Desde el primer mensaje hasta el último aplauso, estamos contigo.
+        {t.body}
       </p>
     </div>
 
@@ -60,7 +101,7 @@ const chapters = [
           >
             <Image quality={74}
               src={posterReel6818}
-              alt="Ensayo, montaje y show de F Productions en una sola presentación"
+              alt={t.videoAlt}
               widths={[320, 520, 720]}
               sizes="(max-width: 1024px) 300px, 34vw"
               loading="lazy"
@@ -75,8 +116,8 @@ const chapters = [
               data-reel-group="proceso"
               data-index="0"
               data-src="/videos/reel-6818.mp4"
-              data-caption="De ensayo a escenario"
-              aria-label="Reproducir con sonido: De ensayo a escenario"
+              data-caption={t.videoTitle}
+              aria-label={`${t.play}: ${t.videoTitle}`}
               class="absolute inset-0 z-10 grid place-items-center cursor-pointer"
             >
               <span class="grid place-items-center w-20 h-20 rounded-full border-2 border-white/50 bg-black/30 backdrop-blur-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-[#ff006a] group-hover:border-[#ff006a]">
@@ -91,12 +132,12 @@ const chapters = [
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               </svg>
-              <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">Con sonido · 1 min</span>
+              <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">{t.sound}</span>
             </span>
 
             <div class="absolute bottom-5 left-5 right-5 z-10 pointer-events-none">
-              <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-[#ff006a]">Una presentación completa</p>
-              <p class="mt-1 font-display font-bold text-white text-xl leading-tight">De ensayo a escenario</p>
+              <p class="text-[10px] font-bold uppercase tracking-[0.28em] text-[#ff006a]">{t.videoKicker}</p>
+              <p class="mt-1 font-display font-bold text-white text-xl leading-tight">{t.videoTitle}</p>
             </div>
           </div>
 

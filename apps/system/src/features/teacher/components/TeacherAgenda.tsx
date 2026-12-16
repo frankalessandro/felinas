@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react'
-import { CalendarView } from '@/components/calendar'
+import { CalendarView, useEffectiveCalendarView } from '@/components/calendar'
 import { ErrorState, PageHeader } from '@/components/ui'
 import { resolveCalendarSearch, type CalendarSearch } from '@/features/schedule/calendarSearch'
 import { useCalendarSessions } from '@/features/schedule/hooks/useCalendarSessions'
@@ -18,7 +18,7 @@ interface TeacherAgendaProps {
 
 export function TeacherAgenda({ teacher, search, onSearchChange }: TeacherAgendaProps) {
   const { view, date } = resolveCalendarSearch(search)
-  const { data, isLoading, isPlaceholderData, error, refetch } = useCalendarSessions(view, date, { teacherId: teacher.id })
+  const { data, isLoading, isPlaceholderData, error, refetch } = useCalendarSessions(useEffectiveCalendarView(view), date, { teacherId: teacher.id })
   const events = (data ?? []).map((session) => toCalendarEvent(session))
 
   return (

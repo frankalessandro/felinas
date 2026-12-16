@@ -24,6 +24,30 @@ La personalidad aparece en **detalles puntuales**, nunca en toda la pantalla.
 | `@/components/illustrations` `Illustration` | Ilustraciones duotono (calendar, ticket, people, wallet, bell, chart, search, success, dance) para estados vacíos y momentos clave. `EmptyState` acepta `illustration`. |
 | `@/components/ui` | `PageHeader` (acepta `icon`, `accent` con moderación), `StatCard` (icono + cifra + `trend` + `chart`), `Card`, `Button` (rounded-xl, tipo oración). |
 
+## Jerarquía (`Card variant`)
+| Variante | Cuándo |
+|---|---|
+| `hero` | La pieza que responde "¿qué hago ahora?". **Una por pantalla**, arriba. |
+| `default` | Contenido principal. |
+| `muted` | Apoyo: reglas, ayudas, listas secundarias. Sin sombra. |
+
+Los títulos de tarjeta van con `SectionTitle` (icono + título + descripción corta + acción a la derecha).
+
+## Gamificación (`@/components/gamification`)
+Solo reconocimiento, nunca premios ni descuentos, y **sin rankings**: cada quien ve su propio
+progreso (ver CLAUDE.md §4). Todo se deriva de datos existentes; las piezas son presentacionales.
+| Pieza | Uso |
+|---|---|
+| `StreakBadge` | Racha de semanas seguidas (llama dorada; gris si se apagó). |
+| `LevelProgress` | Nivel + barra hacia el siguiente + "te faltan N". |
+| `AchievementBadge` | Insignia desbloqueada (dorada) o bloqueada con su avance. |
+| `StatCard goal` | Meta del periodo en un KPI; se pinta dorada al cumplirse. |
+
+## Responsive
+- **Móvil (< md):** barra superior + dock flotante con la acción estrella.
+- **Tablet (md–lg):** rail de iconos con tooltips (`IconRail`), sin dock.
+- **Escritorio (lg+):** rail completo con secciones (`SideRail`). Contenido hasta `88rem`.
+
 ## Reglas
 1. **Jerarquía clara:** PageHeader → fila de KPIs (StatCard con icono y, si hay datos, sparkline)
    → contenido principal en tarjetas. Grids de 12 columnas con tamaños distintos cuando aporta
@@ -32,9 +56,11 @@ La personalidad aparece en **detalles puntuales**, nunca en toda la pantalla.
    `font-display text-base font-bold`, cuerpo `text-sm`. Mayúsculas solo en overlines pequeñas
    (`text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-subtle`). Cifras en
    `font-display font-bold tabular-nums`.
-3. **Color:** rosa = acción, selección, "ahora". Violeta/cian = datos secundarios. Ámbar = dinero,
-   eventos. ok/warn/danger = estados. El color del tipo de clase solo como acento
-   (barra lateral, punto, anillo). Usa tokens, nunca hex sueltos.
+3. **Color (un significado por color, sin excepciones):** rosa = acción, selección, "ahora".
+   **Dorado = logros y progreso** (rachas, niveles, insignias, metas cumplidas): solo
+   gamificación. Ámbar = dinero. Violeta = datos secundarios/agenda. Cian = información.
+   ok/warn/danger = estados. El color del tipo de clase solo como acento (barra lateral,
+   punto, anillo). Usa tokens, nunca hex sueltos. Máximo dos colores de acento por tarjeta.
 4. **Iconos por todas partes con sentido:** cada tarjeta lleva un `IconTile` o icono en su título;
    filas con avatar o icono; botones importantes con icono.
 5. **Toques creativos permitidos (pocos y con gusto):** halo degradado sutil en la tarjeta de

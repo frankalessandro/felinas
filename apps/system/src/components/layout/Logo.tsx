@@ -1,3 +1,4 @@
+import { FelinasMark, FelinasWordmark } from '@/components/brand/FelinasLogo'
 import { cn } from '@/lib/cn'
 
 interface LogoProps {
@@ -5,14 +6,15 @@ interface LogoProps {
   showWordmark?: boolean
 }
 
+/** Marca de la app: la pantera en blanco y, al lado, FELINAS con la etiqueta del sistema. */
 export function Logo({ className, showWordmark = true }: LogoProps) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <img src="/logo.svg" alt="" className="size-9 shrink-0" width={36} height={36} />
+    <span className={cn('inline-flex items-center gap-2.5 text-fg', className)}>
+      <FelinasMark className="h-8" />
       {showWordmark && (
-        <span className="flex flex-col leading-none">
-          <span className="font-display text-[15px] font-black uppercase tracking-[0.08em] text-fg">Felinas</span>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-rosa">System</span>
+        <span className="flex flex-col gap-1">
+          <FelinasWordmark className="h-[11px]" />
+          <span className="text-[9px] font-semibold uppercase leading-none tracking-[0.42em] text-fg-subtle">Sistema</span>
         </span>
       )}
     </span>

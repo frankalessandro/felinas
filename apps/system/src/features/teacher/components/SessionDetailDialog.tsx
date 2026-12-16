@@ -27,7 +27,7 @@ export function SessionDetailDialog({ sessionId, onClose }: SessionDetailDialogP
       onOpenChange={(open) => !open && onClose()}
       title={session ? (session.title ?? session.class_type?.name ?? 'Clase') : 'Clase'}
       description={session ? `${formatters.fullDate(session.starts_at)} · ${formatters.timeRange(session.starts_at, session.ends_at)}` : undefined}
-      className="md:max-w-xl"
+      variant="side"
     >
       <AsyncContent isLoading={sessionResult.isLoading} error={sessionResult.error} onRetry={() => void sessionResult.refetch()}>
         {session && <SessionBody session={session} />}

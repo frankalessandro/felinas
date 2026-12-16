@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 import { HandCoins, RefreshCw, UsersRound, Wallet } from 'lucide-react'
-import { IconTile, Meter } from '@/components/brand'
 import { StatCard } from '@/components/ui'
 import { formatCOP } from '@/lib/money'
 import type { MonthKey } from '../months'
@@ -41,17 +40,13 @@ export function SummaryStrip({ rows, month }: SummaryStripProps) {
         value={outstanding.data ? formatCOP(outstanding.data.total) : '—'}
         hint={outstanding.data ? `${plural(outstanding.data.students, 'alumna', 'alumnas')} con saldo` : outstanding.isError ? 'No se pudo cargar' : 'Cargando…'}
       />
-      <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5 shadow-card">
-        <div className="flex items-center gap-3">
-          <IconTile icon={UsersRound} tone="ok" size="sm" />
-          <p className="text-sm font-medium text-fg-muted">Con plan</p>
-        </div>
-        <p className="font-display text-[1.875rem] font-bold leading-none tracking-tight tabular-nums">
-          {rows ? withPlan : '—'}
-          {rows && <span className="ml-1.5 text-sm font-medium text-fg-muted">de {rows.length}</span>}
-        </p>
-        <Meter variant="bar" tone="ok" value={withPlan} max={Math.max(rows?.length ?? 0, 1)} label={`${withPlan} de ${rows?.length ?? 0} alumnas con plan`} />
-      </div>
+      <StatCard
+        label="Con plan"
+        icon={UsersRound}
+        tone="ok"
+        value={rows ? `${withPlan}/${rows.length}` : '—'}
+        goal={rows && rows.length > 0 ? { current: withPlan, target: rows.length, label: 'Meta: todas con plan' } : undefined}
+      />
       <StatCard label="Por renovar" icon={RefreshCw} tone={toRenew > 0 ? 'rosa' : 'default'} value={rows ? toRenew : '—'} hint="Vencidas o por vencer" />
     </section>
   )

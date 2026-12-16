@@ -1,15 +1,17 @@
 import { useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
-import { CalendarDays, CalendarPlus, RefreshCw } from 'lucide-react'
-import { CalendarView, type CalendarEvent } from '@/components/calendar'
-import { AsyncContent, Button, PageHeader } from '@/components/ui'
+import { CalendarDays, CalendarPlus, EllipsisVertical, RefreshCw } from 'lucide-react'
+import { CalendarView, useEffectiveCalendarView, type CalendarEvent } from '@/components/calendar'
+import { AsyncContent, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton, PageHeader } from '@/components/ui'
 import { toCalendarEvent } from '@/features/schedule/mappers'
 import { resolveCalendarSearch } from '@/features/schedule/calendarSearch'
 import { useCalendarSessions } from '@/features/schedule/hooks/useCalendarSessions'
 import type { SessionWithDetails } from '@/features/schedule/types'
 import { toDateKey } from '@/lib/dates'
-import { AgendaFilters } from './AgendaFilters'
+import { ActiveFilterChips } from './ActiveFilterChips'
+import { AgendaFilterPanel } from './AgendaFilterPanel'
 import { GenerateWeeksDialog } from './GenerateWeeksDialog'
+import { PeriodSummary } from './PeriodSummary'
 import { SessionDetailDialog } from './SessionDetailDialog'
 import { SessionFormDialog } from './SessionFormDialog'
 
@@ -30,7 +32,10 @@ export function AgendaPage() {
   const [promptAddFor, setPromptAddFor] = useState<string | null>(null)
 
   const { view, date } = resolveCalendarSearch(search)
-  const sessions = useCalendarSessions(view, date, { teacherId: teacher, classTypeId: type })
+  const effectiveView = useEffectiveCalendarView(view)
+  const sessions = useCalendarSessions(effectiveView, date, { teacherId: teacher, classTypeId: type })
+  const [now] = useState(() => Date.now())
+  const activeFilters = Number(Boolean(teacher)) + Number(Boolean(type))
 
   function updateSearch(next: Partial<typeof search>) {
     void navigate({ search: (prev) => ({ ...prev, ...next }), replace: true })
@@ -53,22 +58,10 @@ export function AgendaPage() {
       <PageHeader
         icon={CalendarDays}
         title="Agenda"
-        description="Toca una clase para ver su lista. En la vista semanal, toca un hueco vacío para crear una."
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setGenerateOpen(true)}>
-              <RefreshCw className="size-4" aria-hidden />
-              Generar semanas
-            </Button>
-            <Button onClick={() => setFormState({ mode: 'create' })}>
-              <CalendarPlus className="size-4" aria-hidden />
-              Nueva clase
-            </Button>
-          </>
-        }
+        description="Toca una clase para ver su lista. En la semana, toca un hueco vacío para crear una."
+        className="max-md:hidden"
       />
-
-      <AgendaFilters teacherId={teacher} classTypeId={type} onChange={(next) => updateSearch({ teacher: next.teacherId, type: next.classTypeId })} />
+      <h1 className="sr-only md:hidden">Agenda</h1>
 
       <AsyncContent isLoading={sessions.isLoading} error={sessions.error} onRetry={() => void sessions.refetch()}>
         <CalendarView
@@ -79,6 +72,31 @@ export function AgendaPage() {
           events={(sessions.data ?? []).map(toEvent)}
           onEventClick={(event) => updateSearch({ session: event.id })}
           onSlotClick={(date) => setFormState({ mode: 'create', initialStart: date })}
+          filters={<AgendaFilterPanel teacherId={teacher} classTypeId={type} onChange={(next) => updateSearch({ teacher: next.teacherId, type: next.classTypeId })} />}
+          activeFilters={activeFilters}
+          filterSummary={<ActiveFilterChips teacherId={teacher} classTypeId={type} onChange={(next) => updateSearch({ teacher: next.teacherId, type: next.classTypeId })} />}
+          aside={<PeriodSummary sessions={sessions.data ?? []} label={effectiveView === 'week' ? 'la semana' : 'el mes'} now={now} />}
+          actions={
+            <>
+              <Button onClick={() => setFormState({ mode: 'create' })} className="max-md:size-11 max-md:px-0" aria-label="Nueva clase">
+                <CalendarPlus className="size-4" aria-hidden />
+                <span className="max-md:sr-only">Nueva clase</span>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <IconButton aria-label="Más opciones" variant="secondary">
+                    <EllipsisVertical className="size-5" aria-hidden />
+                  </IconButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onSelect={() => setGenerateOpen(true)}>
+                    <RefreshCw className="size-4" aria-hidden />
+                    Generar semanas desde los horarios
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          }
         />
       </AsyncContent>
 

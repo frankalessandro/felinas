@@ -1,5 +1,7 @@
 ---
-const faqs = [
+import { getLang } from "../../i18n";
+
+const es = [
   {
     q: "¿Dónde queda Academia Felinas?",
     a: "Academia Felinas es una academia de baile y danza urbana ubicada en el barrio La Italia, en Palmira, Valle del Cauca, Colombia. Recibimos estudiantes de Palmira y de zonas cercanas como Cali y Candelaria, que están a pocos minutos de distancia. Escríbenos por WhatsApp para conocer la ubicación de la sede y los horarios disponibles.",
@@ -42,6 +44,57 @@ const faqs = [
   },
 ];
 
+const en: typeof es = [
+  {
+    q: "Where is Academia Felinas located?",
+    a: "Academia Felinas is a dance and urban dance academy in the La Italia neighborhood of Palmira, Valle del Cauca, Colombia. We welcome students from Palmira and nearby areas like Cali and Candelaria, just a few minutes away. Message us on WhatsApp for the studio location and available schedules.",
+  },
+  {
+    q: "Do I need previous experience to take classes?",
+    a: "No previous experience needed. Our Hip Hop, Breaking and Flex, Yoga & Gymnastics classes are group classes open to beginners with no experience. For twerk, you can start with Recreational Twerk (group, all levels) or, if you want to learn from scratch in a structured way, with 1-on-1 private classes. Only Advanced Twerk requires previous experience.",
+  },
+  {
+    q: "What dance classes does Academia Felinas offer?",
+    a: "We offer group classes in Recreational Twerk (all levels), Advanced Twerk (previous experience required), Hip Hop, Breaking and Flex, Yoga & Gymnastics (these three for beginners, no experience needed). We also offer 1-on-1 private Twerk classes from scratch. All group classes have a maximum of 6 people.",
+  },
+  {
+    q: "Can I learn twerk with no experience?",
+    a: "Yes. You can start with Recreational Twerk, a group class for all levels designed for fun without structured training. And if you want to learn twerk from scratch, with technique and at your own pace, we offer 1-on-1 private classes.",
+  },
+  {
+    q: "What days and times does Academia Felinas have classes?",
+    a: "We have classes most days of the week, Monday to Friday. Schedules change every month depending on availability and each class's attendance, so message us on WhatsApp for this month's schedule and book the one that suits you best.",
+  },
+  {
+    q: "Does Academia Felinas offer online classes?",
+    a: "Yes, partially. The Twerk class is available online for those who prefer not to travel. The rest of the classes (Hip Hop, Breaking, Flex/Yoga/Gymnastics and Advanced Twerk) are taught in person at our studio in Palmira.",
+  },
+  {
+    q: "How many people are in each class?",
+    a: "Our group classes have a maximum of 6 felinas, a small format that guarantees personal attention and an intimate atmosphere. That's why spots are limited: we recommend messaging us on WhatsApp in advance to reserve yours.",
+  },
+  {
+    q: "What should I bring to class?",
+    a: "Comfortable sportswear that lets you move freely. For hip hop and breaking, wear sneakers; for twerk, non-slip socks. And most importantly: lots of attitude.",
+  },
+  {
+    q: "How do I sign up or book my spot?",
+    a: "Signing up is easy: message us on WhatsApp at +57 320 342 6558, choose your class and membership, and book your spot. Since spots are limited and schedules change every month, we'll confirm availability and work out the best time with you.",
+  },
+  {
+    q: "What makes Academia Felinas different from other dance academies?",
+    a: "Academia Felinas stands out for three things: small groups of 6 people max, an authentic community that goes beyond technique, and a focus on urban dance with classes like twerk (recreational and advanced), hip hop and breaking. It's what we call '100% Felina Attitude'.",
+  },
+];
+
+const ui = {
+  es: { eyebrow: "Resolvemos tus dudas", lead: "PREGUNTAS", accent: "FRECUENTES" },
+  en: { eyebrow: "We answer your questions", lead: "FREQUENTLY ASKED", accent: "QUESTIONS" },
+};
+const lang = getLang(Astro);
+const faqs = lang === "en" ? en : es;
+const t = ui[lang];
+
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
@@ -65,8 +118,8 @@ const faqSchema = {
   <div class="container px-4 max-w-3xl mx-auto relative z-10">
     <div data-reveal class="text-center mb-12 md:mb-16">
       <h2 class="text-foreground">
-        <span class="title-eyebrow">Resolvemos tus dudas</span>
-        <span class="title-main" style="font-size: clamp(1.9rem, 7vw, 4.5rem);">PREGUNTAS <span class="title-accent">FRECUENTES</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main" style="font-size: clamp(1.9rem, 7vw, 4.5rem);">{t.lead} <span class="title-accent">{t.accent}</span></span>
       </h2>
     </div>
 

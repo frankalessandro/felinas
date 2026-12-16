@@ -2,6 +2,7 @@ import { gsap, reduceMotion } from "./gsap";
 // ScrollTrigger solo hace falta para el modo móvil del escenario. Se importa desde
 // animations.ts, que es donde se registra el plugin una única vez.
 import { ScrollTrigger } from "./animations";
+import { LANG_CHANGE } from "./langSwap";
 
 /**
  * Lógica de los reels de F Productions. Vive fuera de animations.ts porque no es
@@ -150,7 +151,15 @@ function initStage(root: ParentNode): Teardown {
     return () => trigger.kill();
   });
 
+  // El título del escenario lo escribe JS (está marcado data-i18n-skip): tras cambiar de idioma
+  // se vuelve a leer del data-caption de la fila activa, que el swap ya tradujo.
+  const onLangChange = () => {
+    if (title && rows[current]) title.textContent = rows[current].dataset.caption ?? "";
+  };
+  window.addEventListener(LANG_CHANGE, onLangChange);
+
   return () => {
+    window.removeEventListener(LANG_CHANGE, onLangChange);
     handlers.forEach(({ row, onEnter }) => {
       row.removeEventListener("pointerenter", onEnter);
       row.removeEventListener("focus", onEnter);
@@ -324,7 +333,13 @@ function initLightbox(root: ParentNode): Teardown {
   overlay.addEventListener("click", onOverlayClick);
   document.addEventListener("keydown", onKeydown);
 
+  const onLangChange = () => {
+    if (!overlay.hidden && caption && playlist[current]) caption.textContent = playlist[current].dataset.caption ?? "";
+  };
+  window.addEventListener(LANG_CHANGE, onLangChange);
+
   return () => {
+    window.removeEventListener(LANG_CHANGE, onLangChange);
     heroes.forEach((tile) => tile.removeEventListener("click", onTileActivate));
     closeBtn?.removeEventListener("click", hide);
     prevBtn?.removeEventListener("click", onPrev);

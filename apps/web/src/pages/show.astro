@@ -14,12 +14,23 @@ import ProcessSection from "../components/fproductions/ProcessSection.astro";
 import BookingCTA from "../components/fproductions/BookingCTA.astro";
 import SiteFooter from "../components/shared/SiteFooter.astro";
 import LoadingScreen from "../components/shared/LoadingScreen.astro";
+import { getLang } from "../i18n";
+import { showLd } from "../data/business";
+
+const es = {
+  title: "Felinas F Productions — Shows en vivo y eventos",
+  description:
+    "F Productions es el grupo de shows en vivo de Felinas. Contrata shows de baile, videos musicales, animación de eventos y modelaje para marcas en discotecas, eventos privados y activaciones.",
+};
+const en: typeof es = {
+  title: "Felinas F Productions — Live shows and events",
+  description:
+    "F Productions is Felinas' live show crew. Book dance shows, music videos, event hosting and brand modeling for nightclubs, private events and activations.",
+};
+const t = getLang(Astro) === "en" ? en : es;
 ---
 
-<Layout
-  title="Felinas F Productions — Shows en vivo y eventos"
-  description="F Productions es el grupo de shows en vivo de Felinas. Contrata shows de baile, videos musicales, animación de eventos y modelaje para marcas en discotecas, eventos privados y activaciones."
->
+<Layout title={t.title} description={t.description} jsonLd={showLd(getLang(Astro), new URL(Astro.url.pathname, Astro.site).href)}>
   <LoadingScreen />
   <div class="min-h-screen bg-[#07030b] text-[#f8f5fa] font-sans antialiased selection:bg-felina-morado/40">
     <SiteNav side="show" />
@@ -54,6 +65,10 @@ import LoadingScreen from "../components/shared/LoadingScreen.astro";
   import { initReels } from "../scripts/reels";
   import { initTeamStrips } from "../scripts/team";
   import { revealPage } from "../scripts/loader";
+  import { LANG_CHANGE } from "../scripts/langSwap";
+
+  // Al cambiar de idioma los textos cambian de largo y con ellos las alturas: se remide una vez.
+  window.addEventListener(LANG_CHANGE, () => ScrollTrigger.refresh());
 
   // initReveals() oculta los [data-reveal] YA (gsap.set, sin medir layout): tiene
   // que pasar antes del primer paint o el usuario ve el contenido visible un frame

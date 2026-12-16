@@ -6,17 +6,6 @@ import type { Database } from '@/types/database'
 // sustituidos. supabase-js pide el token a `auth.getSession()`, así que cada petición lleva un JWT
 // firmado aquí para el usuario de prueba y las políticas RLS se aplican igual que en producción.
 
-/** Usuario de prueba elegido en el selector; si no hay, el de VITE_LOCAL_USER. */
-export const LOCAL_USER_STORAGE_KEY = 'felinas.local-user'
-
-function readActiveEmail(fallback: string): string {
-  try {
-    return window.localStorage.getItem(LOCAL_USER_STORAGE_KEY) ?? fallback
-  } catch {
-    return fallback
-  }
-}
-
 const TOKEN_TTL_SECONDS = 60 * 60
 const REFRESH_MARGIN_MS = 60_000
 const STORAGE_UNAVAILABLE = { message: 'El almacenamiento de archivos no está disponible en modo local.' }
@@ -56,13 +45,13 @@ async function resolveUserId(config: LocalConfig, email: string): Promise<string
   })
   const id: unknown = response.ok ? await response.json() : null
   if (typeof id !== 'string') {
-    throw new Error(`No existe el usuario de prueba ${email}. Revisa VITE_LOCAL_USER (o el selector) y docker/init/20-dev-users.sql (¿corriste pnpm db:up?).`)
+    throw new Error(`No existe el usuario de prueba ${email}. Revisa ?as= / VITE_LOCAL_USER y docker/init/20-dev-users.sql (¿corriste pnpm db:up?).`)
   }
   return id
 }
 
 export function createLocalClient(config: LocalConfig): SupabaseClient<Database> {
-  const email = readActiveEmail(config.email)
+  const { email } = config
   let identity: Promise<LocalIdentity> | null = null
 
   async function currentIdentity(): Promise<LocalIdentity> {

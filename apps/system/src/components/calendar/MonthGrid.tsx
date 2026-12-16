@@ -6,7 +6,6 @@ import type { CalendarEvent, CalendarHighlight } from './types'
 
 const WEEKDAY_LABELS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb']
 const MAX_ITEMS = 3
-const MAX_DOTS = 3
 const NO_HIGHLIGHTS: CalendarHighlight[] = []
 
 interface MonthGridProps {
@@ -19,8 +18,6 @@ interface MonthGridProps {
   onDayClick: (day: Date) => void
   onEventClick?: (event: CalendarEvent) => void
   onHighlightClick?: (highlight: CalendarHighlight) => void
-  /** Móvil: celdas pequeñas con puntos de color en vez de chips con texto. */
-  compact?: boolean
 }
 
 export function MonthGrid({
@@ -31,7 +28,6 @@ export function MonthGrid({
   onDayClick,
   onEventClick,
   onHighlightClick,
-  compact = false,
 }: MonthGridProps) {
   const days = getMonthGridDays(date)
   const byDay = groupEventsByDay(events, days)
@@ -43,7 +39,7 @@ export function MonthGrid({
       <div className="grid grid-cols-7 border-b border-line bg-surface-2/60">
         {WEEKDAY_LABELS.map((label) => (
           <div key={label} className="py-2.5 text-center text-xs font-semibold text-fg-muted">
-            {compact ? label.charAt(0) : label}
+            {label}
           </div>
         ))}
       </div>
@@ -59,11 +55,7 @@ export function MonthGrid({
             isSelected: selectedDay ? isSameAcademyDay(day, selectedDay) : false,
             onDayClick,
           }
-          return compact ? (
-            <CompactDayCell key={key} {...cellProps} />
-          ) : (
-            <DayCell key={key} {...cellProps} onEventClick={onEventClick} onHighlightClick={onHighlightClick} />
-          )
+          return <DayCell key={key} {...cellProps} onEventClick={onEventClick} onHighlightClick={onHighlightClick} />
         })}
       </div>
     </div>
@@ -113,7 +105,7 @@ function DayCell({ day, events, highlights, inMonth, isToday, isSelected, onDayC
     <div
       role="gridcell"
       className={cn(
-        'group relative flex min-h-32 flex-col gap-1 p-1.5 transition-colors',
+        'group relative flex min-h-28 flex-col gap-1 p-1.5 transition-colors xl:min-h-32',
         inMonth ? 'bg-surface' : 'bg-bg/60',
         isSelected && 'ring-2 ring-inset ring-rosa',
       )}
@@ -181,45 +173,11 @@ function EventChip({ event, onClick }: { event: CalendarEvent; onClick?: (event:
         (cancelled || event.disabled) && 'opacity-55',
       )}
     >
-      <span className="shrink-0 pl-1 font-semibold tabular-nums text-fg-muted">{formatters.time(event.startsAt).replace(' ', '').toLowerCase()}</span>
-      <span className={cn('min-w-0 flex-1 truncate font-semibold text-fg', cancelled && 'line-through')}>{event.title}</span>
+      <span className="hidden shrink-0 pl-1 font-semibold tabular-nums text-fg-muted lg:inline">{formatters.time(event.startsAt).replace(' ', '').toLowerCase()}</span>
+      <span className={cn('min-w-0 flex-1 truncate pl-1 font-semibold text-fg lg:pl-0', cancelled && 'line-through')}>{event.title}</span>
       {!cancelled && event.booked >= event.capacity && (
         <span aria-hidden className="shrink-0 rounded-sm bg-danger/20 px-1 text-[9px] font-bold uppercase text-danger">Llena</span>
       )}
-    </button>
-  )
-}
-
-function CompactDayCell({ day, events, highlights, inMonth, isToday, isSelected, onDayClick }: Omit<DayCellProps, 'onEventClick' | 'onHighlightClick'>) {
-  const dots = events.slice(0, MAX_DOTS)
-  const hasHighlight = highlights.length > 0
-  return (
-    <button
-      type="button"
-      role="gridcell"
-      aria-selected={isSelected}
-      aria-label={dayLabel(day, events.length, highlights)}
-      onClick={() => onDayClick(day)}
-      className={cn(
-        'flex h-14 flex-col items-center justify-center gap-1 transition active:bg-surface-3',
-        inMonth ? 'bg-surface' : 'bg-bg/60',
-        isSelected && 'bg-rosa-soft',
-      )}
-    >
-      <span
-        className={cn(
-          'grid size-8 place-items-center rounded-full text-sm font-semibold tabular-nums',
-          isSelected ? 'bg-rosa text-white' : isToday ? 'text-rosa-hover ring-1 ring-rosa' : inMonth ? 'text-fg' : 'text-fg-subtle',
-        )}
-      >
-        {formatters.dayNumber(day)}
-      </span>
-      <span aria-hidden className="flex h-1.5 items-center gap-0.5">
-        {dots.map((event) => (
-          <span key={event.id} className={cn('size-1.5 rounded-full', event.status === 'cancelled' && 'opacity-40')} style={{ background: event.color }} />
-        ))}
-        {hasHighlight && <Sparkles className="size-2.5 text-ambar" />}
-      </span>
     </button>
   )
 }

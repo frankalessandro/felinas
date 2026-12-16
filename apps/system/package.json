@@ -13,7 +13,10 @@
     "db:down": "docker compose -f docker/compose.yml down",
     "db:reset": "docker compose -f docker/compose.yml down -v && docker compose -f docker/compose.yml up -d",
     "db:psql": "docker compose -f docker/compose.yml exec db psql -U postgres",
-    "db:test": "bash scripts/db-test.sh"
+    "db:test": "bash scripts/db-test.sh",
+    "db:types": "node scripts/db-types.mjs",
+    "db:status": "supabase migration list",
+    "db:push": "supabase db push"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

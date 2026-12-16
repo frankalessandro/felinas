@@ -8,7 +8,7 @@ export const bookSearchSchema = z.object({
 })
 
 export const historySearchSchema = z.object({
-  tab: z.enum(['classes', 'notes']).optional().catch(undefined),
+  tab: z.enum(['classes', 'notes', 'achievements']).optional().catch(undefined),
   type: z.uuid().optional().catch(undefined),
 })
 

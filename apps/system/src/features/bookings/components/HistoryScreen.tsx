@@ -1,5 +1,6 @@
 import { History } from 'lucide-react'
 import { AsyncContent, EmptyState, PageHeader, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui'
+import { AchievementsTab } from '@/features/gamification/components/AchievementsTab'
 import { ProgressNotesList } from '@/features/progress-notes/components/ProgressNotesList'
 import { useMyProgressNotes } from '@/features/progress-notes/hooks/useMyProgressNotes'
 import { groupByMonth, getHistoryStats } from '../history'
@@ -65,17 +66,27 @@ function NotesTab() {
   )
 }
 
+type HistoryTab = NonNullable<HistorySearch['tab']>
+
+function toHistoryTab(value: string): HistoryTab {
+  return value === 'notes' || value === 'achievements' ? value : 'classes'
+}
+
 export function HistoryScreen({ search, onSearchChange }: HistoryScreenProps) {
   const tab = search.tab ?? 'classes'
 
   return (
     <div className="flex animate-fade-up flex-col gap-5">
-      <PageHeader icon={History} iconTone="violeta" title="Tu historial" description="Tus clases pasadas, tu asistencia y lo que tus profes dicen de tu progreso." />
-      <Tabs value={tab} onValueChange={(next) => onSearchChange({ tab: next === 'notes' ? 'notes' : 'classes' })}>
+      <PageHeader icon={History} iconTone="violeta" title="Tu historial" description="Tus clases pasadas, tus logros y lo que tus profes dicen de tu progreso." />
+      <Tabs value={tab} onValueChange={(next) => onSearchChange({ tab: toHistoryTab(next) })}>
         <TabsList>
           <TabsTrigger value="classes">Mis clases</TabsTrigger>
+          <TabsTrigger value="achievements">Logros</TabsTrigger>
           <TabsTrigger value="notes">Notas del profe</TabsTrigger>
         </TabsList>
+        <TabsContent value="achievements">
+          <AchievementsTab />
+        </TabsContent>
         <TabsContent value="classes">
           <ClassesTab typeFilter={search.type} onTypeChange={(type) => onSearchChange({ type })} />
         </TabsContent>

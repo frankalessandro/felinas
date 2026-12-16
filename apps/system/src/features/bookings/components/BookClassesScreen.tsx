@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CalendarPlus } from 'lucide-react'
-import { CalendarView } from '@/components/calendar'
+import { CalendarView, useEffectiveCalendarView } from '@/components/calendar'
 import { AsyncContent, PageHeader, Skeleton } from '@/components/ui'
 import { resolveCalendarSearch } from '@/features/schedule/calendarSearch'
 import { useCalendarSessions } from '@/features/schedule/hooks/useCalendarSessions'
@@ -51,11 +51,12 @@ function BookSkeleton() {
 export function BookClassesScreen({ search, onSearchChange }: BookClassesScreenProps) {
   const now = useMinuteClock()
   const { view, date } = resolveCalendarSearch(search)
+  const effectiveView = useEffectiveCalendarView(view)
 
-  const sessionsQuery = useCalendarSessions(view, date)
+  const sessionsQuery = useCalendarSessions(effectiveView, date)
   const plansQuery = useStudentPlans()
   const upcomingQuery = useMyUpcomingBookings()
-  const weekBookingsQuery = useMyCalendarBookings(view, date)
+  const weekBookingsQuery = useMyCalendarBookings(effectiveView, date)
   // Las ya consumidas cuentan para el cupo por categoría del plan.
   const historyQuery = useMyAttendanceHistory()
   const typesQuery = useClassTypes()

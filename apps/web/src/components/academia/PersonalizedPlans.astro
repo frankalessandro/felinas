@@ -1,6 +1,55 @@
 ---
 import { planWhatsappURL } from "../../scripts/whatsapp";
 import { planToneStyle } from "../../scripts/planTones";
+import { getLang } from "../../i18n";
+
+const lang = getLang(Astro);
+
+const es = {
+  waSolo: "Personalizado 1 persona",
+  waDuo: "Personalizado dúo",
+  includes: [
+    { title: "Mini videos recap", text: "de las clases" },
+    { title: "Flexibilidad", text: "de horarios" },
+    { title: "Seguimiento", text: "personalizado" },
+  ],
+  howMany: "Para cuántas personas",
+  onePerson: "1 persona",
+  duo: "Dúo Felinas",
+  couples: "Parejas",
+  note: "Clases personalizadas · Solo Twerk",
+  perMonthSolo: "al mes · 1 persona",
+  perMonthDuo: "al mes · 2 personas",
+  perPerson: "por persona",
+  save: "Ahorran",
+  countLine1: "clases",
+  countLine2: "al mes",
+  choose: "Elegir este plan",
+  included: "Incluido en todos los personalizados",
+};
+const en: typeof es = {
+  waSolo: "Private, 1 person",
+  waDuo: "Private, duo",
+  includes: [
+    { title: "Mini recap videos", text: "of your classes" },
+    { title: "Flexible", text: "scheduling" },
+    { title: "Personalized", text: "follow-up" },
+  ],
+  howMany: "How many people",
+  onePerson: "1 person",
+  duo: "Felinas Duo",
+  couples: "Pairs",
+  note: "Private classes · Twerk only",
+  perMonthSolo: "per month · 1 person",
+  perMonthDuo: "per month · 2 people",
+  perPerson: "per person",
+  save: "You save",
+  countLine1: "classes",
+  countLine2: "a month",
+  choose: "Choose this plan",
+  included: "Included in every private plan",
+};
+const t = lang === "en" ? en : es;
 
 /** 12345 → "12.345". Manual para no depender del ICU del entorno de build. */
 const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -14,28 +63,24 @@ const plans = [
   // Lo que se ahorra una pareja frente a contratar dos planes individuales.
   saving: p.solo * 2 - p.duo,
   tone: planToneStyle(p.name),
-  hrefSolo: planWhatsappURL(p.name + " (Personalizado 1 persona)", "$" + fmt(p.solo)),
-  hrefDuo: planWhatsappURL(p.name + " (Personalizado dúo)", "$" + fmt(p.duo)),
+  hrefSolo: planWhatsappURL(p.name + " (" + t.waSolo + ")", "$" + fmt(p.solo), lang),
+  hrefDuo: planWhatsappURL(p.name + " (" + t.waDuo + ")", "$" + fmt(p.duo), lang),
 }));
 
-const includes = [
-  { title: "Mini videos recap", text: "de las clases", icon: "video" },
-  { title: "Flexibilidad", text: "de horarios", icon: "clock" },
-  { title: "Seguimiento", text: "personalizado", icon: "follow" },
-] as const;
+const includes = (["video", "clock", "follow"] as const).map((icon, i) => ({ ...t.includes[i], icon }));
 ---
 
 <div data-personalized data-mode="solo">
   <!-- Selector secundario: pegado a las pestañas de arriba (margen negativo) y más pequeño que ellas -->
   <div class="-mt-5 mb-8 flex justify-center">
-    <div role="radiogroup" aria-label="Para cuántas personas" class="relative grid w-full max-w-[17rem] sm:max-w-[19rem] grid-cols-2 rounded-full border border-border bg-background p-1 shadow-sm">
+    <div role="radiogroup" aria-label={t.howMany} class="relative grid w-full max-w-[17rem] sm:max-w-[19rem] grid-cols-2 rounded-full border border-border bg-background p-1 shadow-sm">
       <span data-thumb class="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-primary shadow-md shadow-primary/30" aria-hidden="true"></span>
 
       <button type="button" role="radio" aria-checked="true" data-set-mode="solo" class="relative z-10 flex items-center justify-center gap-2 rounded-full py-2 text-white transition-colors">
         <span class="h-3 w-3 rounded-full bg-current" aria-hidden="true"></span>
         <span class="text-left leading-tight">
           <span class="block font-display text-xs font-black uppercase tracking-wide">Felina</span>
-          <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] opacity-70">1 persona</span>
+          <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] opacity-70">{t.onePerson}</span>
         </span>
       </button>
 
@@ -45,15 +90,15 @@ const includes = [
           <span class="absolute left-2 h-3 w-3 rounded-full bg-current opacity-55"></span>
         </span>
         <span class="text-left leading-tight">
-          <span class="block font-display text-xs font-black uppercase tracking-wide">Dúo Felinas</span>
-          <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] opacity-70">Parejas</span>
+          <span class="block font-display text-xs font-black uppercase tracking-wide">{t.duo}</span>
+          <span class="block text-[9px] font-semibold uppercase tracking-[0.16em] opacity-70">{t.couples}</span>
         </span>
       </button>
     </div>
   </div>
 
   <!-- Aclaración bajo el selector: los personalizados no existen para otros estilos. -->
-  <p class="-mt-4 mb-8 text-center text-xs font-semibold uppercase tracking-[0.22em] text-foreground/50">Clases personalizadas · Solo Twerk</p>
+  <p class="-mt-4 mb-8 text-center text-xs font-semibold uppercase tracking-[0.22em] text-foreground/50">{t.note}</p>
 
   <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
     {plans.map((p) => (
@@ -63,8 +108,8 @@ const includes = [
         style={p.tone}
         data-solo={p.solo}
         data-duo={p.duo}
-        data-href-solo={p.hrefSolo}
-        data-href-duo={p.hrefDuo}
+        data-t-href-solo={p.hrefSolo}
+        data-t-href-duo={p.hrefDuo}
         class="plan-card relative flex flex-col overflow-hidden p-6 xl:p-8"
       >
         <div class="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full blur-3xl opacity-[0.12]" style="background: var(--t1);"></div>
@@ -81,15 +126,15 @@ const includes = [
         <div class="relative mt-8" style="container-type: inline-size;">
           <p class="flex items-start gap-1.5">
             <span class="mt-2 font-display text-xl font-bold text-foreground/50">$</span>
-            <span data-price class="font-display font-black leading-none tracking-tighter" style="font-size: clamp(2.8rem, 17cqw, 4.6rem);">{fmt(p.solo)}</span>
+            <span data-price data-i18n-skip class="font-display font-black leading-none tracking-tighter" style="font-size: clamp(2.8rem, 17cqw, 4.6rem);">{fmt(p.solo)}</span>
           </p>
           <div class="mt-3 min-h-[3.25rem]">
-            <p class="only-solo text-xs font-semibold uppercase tracking-[0.18em] text-foreground/50">al mes · 1 persona</p>
+            <p class="only-solo text-xs font-semibold uppercase tracking-[0.18em] text-foreground/50">{t.perMonthSolo}</p>
             <div class="only-duo">
-              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/50">al mes · 2 personas</p>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/50">{t.perMonthDuo}</p>
               <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-foreground/80">
-                <span><strong class="font-display font-black">${fmt(p.perPerson)}</strong> por persona</span>
-                <span class="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Ahorran ${fmt(p.saving)}</span>
+                <span><strong class="font-display font-black">${fmt(p.perPerson)}</strong> {t.perPerson}</span>
+                <span class="rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">{t.save} ${fmt(p.saving)}</span>
               </p>
             </div>
           </div>
@@ -97,7 +142,7 @@ const includes = [
 
         <div class="plan-count relative mt-6 flex items-center gap-4 rounded-2xl px-5 py-4">
           <span class="font-display font-black leading-none tracking-tighter text-foreground" style="font-size: 2.6rem;">{p.classes}</span>
-          <span class="text-xs font-bold uppercase leading-snug tracking-[0.18em] text-foreground/60">clases<br />al mes</span>
+          <span class="text-xs font-bold uppercase leading-snug tracking-[0.18em] text-foreground/60">{t.countLine1}<br />{t.countLine2}</span>
         </div>
 
         <a
@@ -107,7 +152,7 @@ const includes = [
           rel="noopener noreferrer"
           class="plan-cta group relative mt-8 flex w-full items-center justify-center gap-2 rounded-full py-3.5 font-display text-xs font-bold uppercase tracking-widest"
         >
-          Elegir este plan
+          {t.choose}
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="transition-transform group-hover:translate-x-1" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
         </a>
       </div>
@@ -115,7 +160,7 @@ const includes = [
   </div>
 
   <div data-reveal class="mx-auto mt-10 max-w-4xl">
-    <p class="mb-4 text-center font-display text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/50">Incluido en todos los personalizados</p>
+    <p class="mb-4 text-center font-display text-[11px] font-bold uppercase tracking-[0.25em] text-foreground/50">{t.included}</p>
     <div class="grid gap-4 sm:grid-cols-3">
       {includes.map((item) => (
         <div class="flex items-center gap-4 rounded-2xl border border-border bg-card px-5 py-4">
@@ -145,6 +190,7 @@ const includes = [
 
 <script>
   import { gsap, reduceMotion } from "../../scripts/gsap";
+  import { LANG_CHANGE } from "../../scripts/langSwap";
 
   type Mode = "solo" | "duo";
 
@@ -187,10 +233,17 @@ const includes = [
         gsap.to(card.querySelector("[data-dot2]"), { scale: duo ? 1 : 0, opacity: duo ? 1 : 0, duration: dur, ease: "back.out(1.8)" });
         gsap.fromTo(card.querySelectorAll(duo ? ".only-duo" : ".only-solo"), { autoAlpha: 0, y: 6 }, { autoAlpha: 1, y: 0, duration: dur ? 0.35 : 0, delay: dur ? 0.08 : 0 });
 
-        const cta = card.querySelector<HTMLAnchorElement>("[data-cta]")!;
-        cta.href = (duo ? card.dataset.hrefDuo : card.dataset.hrefSolo) ?? cta.href;
+        syncCta(card);
       });
     };
+
+    // El link de WhatsApp depende del modo; sus dos variantes viven en data-t-href-* para que el
+    // cambio de idioma las traduzca. El swap deja el href del modo "solo": se vuelve a elegir acá.
+    function syncCta(card: HTMLElement) {
+      const cta = card.querySelector<HTMLAnchorElement>("[data-cta]")!;
+      cta.href = (mode === "duo" ? card.dataset.tHrefDuo : card.dataset.tHrefSolo) ?? cta.href;
+    }
+    window.addEventListener(LANG_CHANGE, () => cards.forEach(syncCta));
 
     buttons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.setMode as Mode)));
   }

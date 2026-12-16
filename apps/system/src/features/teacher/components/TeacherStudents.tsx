@@ -42,7 +42,7 @@ export function TeacherStudents({ teacher }: { teacher: Teacher }) {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate font-display text-base font-bold">{name}</span>
                     <span className="text-xs text-fg-muted">
-                      {classesBooked === 1 ? '1 clase' : `${classesBooked} clases`} contigo · última {formatters.shortDate(lastClassAt)}
+                      {classesBooked === 1 ? '1 clase' : `${classesBooked} clases`} contigo · {new Date(lastClassAt) > new Date() ? 'próxima' : 'última'} {formatters.shortDate(lastClassAt)}
                     </span>
                   </span>
                   <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />

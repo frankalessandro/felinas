@@ -1,0 +1,97 @@
+---
+/**
+ * Botón ESP / ENG. Es un link real a la otra versión (sirve sin JS y para buscadores), pero
+ * con JS el click no navega: langSwap.ts reemplaza los textos en el lugar.
+ * El aspecto lo pone el contenedor con las variables --ink, --ink-soft, --line y --accent.
+ */
+import { getLang, localizePath } from "../../i18n";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const lang = getLang(Astro);
+const other = lang === "es" ? "en" : "es";
+const href = localizePath(other, Astro.url.pathname);
+const label = lang === "es" ? "View in English" : "Ver en español";
+---
+
+<a
+  href={href}
+  hreflang={other}
+  class:list={["lang-toggle", className]}
+  data-lang-toggle
+  data-lang={lang}
+  aria-label={label}
+  title={label}
+>
+  <span class="lang-toggle-pill" aria-hidden="true"></span>
+  <span class:list={["lang-toggle-opt", lang === "es" && "is-on"]} data-lang-option="es">ESP</span>
+  <span class:list={["lang-toggle-opt", lang === "en" && "is-on"]} data-lang-option="en">ENG</span>
+</a>
+
+<style>
+  .lang-toggle {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    flex: none;
+    padding: 3px;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.2));
+    border-radius: 999px;
+    font-family: "Inter", sans-serif;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    isolation: isolate;
+    transition: border-color 0.25s ease;
+  }
+
+  .lang-toggle:hover,
+  .lang-toggle:focus-visible {
+    border-color: var(--accent, #ff006a);
+  }
+
+  /* La pastilla se desliza bajo el idioma activo: solo transform, sin medir nada. */
+  .lang-toggle-pill {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--cta-gradient, var(--accent, #ff006a));
+    z-index: -1;
+    transition: transform 0.35s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .lang-toggle[data-lang="en"] .lang-toggle-pill {
+    transform: translateX(100%);
+  }
+
+  .lang-toggle-opt {
+    padding: 0.38rem 0.55rem;
+    text-align: center;
+    color: var(--ink-soft, rgba(255, 255, 255, 0.6));
+    transition: color 0.25s ease;
+  }
+
+  .lang-toggle-opt.is-on {
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lang-toggle-pill,
+    .lang-toggle-opt {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
+
+<script>
+  import { initLangToggle } from "../../scripts/langSwap";
+  initLangToggle();
+</script>

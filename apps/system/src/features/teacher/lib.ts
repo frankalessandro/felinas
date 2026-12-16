@@ -27,6 +27,11 @@ export function getTodaySessions(sessions: SessionWithDetails[]): SessionWithDet
   return sessions.filter((s) => isSameAcademyDay(s.starts_at, new Date()))
 }
 
+/** Clases de lo que queda de la semana, después de hoy (las canceladas no). */
+export function getUpcomingThisWeek(sessions: SessionWithDetails[], now: Date = new Date()): SessionWithDetails[] {
+  return sessions.filter((s) => s.status === 'scheduled' && new Date(s.starts_at) > now && !isSameAcademyDay(s.starts_at, now))
+}
+
 /** La próxima clase que no ha terminado ni está cancelada (puede estar en curso). */
 export function findNextSession(sessions: SessionWithDetails[], now: Date = new Date()): SessionWithDetails | undefined {
   return sessions.find((s) => s.status === 'scheduled' && new Date(s.ends_at) > now)

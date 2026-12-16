@@ -56,8 +56,8 @@ export function WeekGrid({ weekStart, events, highlights = NO_HIGHLIGHTS, onHigh
   }
 
   return (
-    <div className={cn('relative isolate max-h-[calc(100dvh-13rem)] min-h-96 overflow-auto rounded-2xl border border-line bg-surface shadow-card', className)}>
-      <div className="grid min-w-[52rem] grid-cols-[3.5rem_repeat(7,minmax(7rem,1fr))]">
+    <div className={cn('relative isolate max-h-[calc(100dvh-11rem)] min-h-96 overflow-auto rounded-2xl border border-line bg-surface shadow-card', className)}>
+      <div className="grid min-w-[42rem] grid-cols-[3.5rem_repeat(7,minmax(5.5rem,1fr))]">
         <div className="sticky left-0 top-0 z-30 border-b border-r border-line bg-surface-2" />
         {days.map((day) => {
           const isToday = isSameAcademyDay(day, now)
@@ -170,7 +170,7 @@ function EventBlock({ item, bodyHeight, onClick }: EventBlockProps) {
       aria-label={describeEvent(event)}
       onClick={() => onClick?.(event)}
       className={cn(
-        'absolute flex flex-col gap-0.5 overflow-hidden rounded-lg px-2 py-1.5 text-left text-xs transition-[transform,box-shadow] hover:z-20 active:scale-[.99]',
+        'absolute flex flex-col gap-0.5 overflow-hidden rounded-lg px-2 py-1.5 text-left text-xs ring-1 ring-inset ring-white/5 transition-[transform,box-shadow] hover:z-20 hover:shadow-[0_8px_24px_-8px_var(--chip)] active:scale-[.99]',
         (cancelled || event.disabled) && 'opacity-60',
       )}
       style={{
@@ -178,7 +178,8 @@ function EventBlock({ item, bodyHeight, onClick }: EventBlockProps) {
         height: heightPx,
         left: `calc(${(item.column / item.columns) * 100}% + 2px)`,
         width: `calc(${100 / item.columns}% - 4px)`,
-        backgroundColor: tintedBackground(event.color, 18),
+        ['--chip' as string]: event.color,
+        backgroundColor: tintedBackground(event.color, 22),
         backgroundImage: cancelled ? CANCELLED_STRIPES : undefined,
         boxShadow: `inset 3px 0 0 ${event.color}`,
       }}

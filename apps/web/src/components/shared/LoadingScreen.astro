@@ -2,7 +2,10 @@
 interface Props {
   id?: string;
 }
+import { getLang } from "../../i18n";
+
 const { id = "loading-screen" } = Astro.props;
+const loading = getLang(Astro) === "en" ? "Loading" : "Cargando";
 ---
 
 <div id={id} class="ls-root">
@@ -13,11 +16,11 @@ const { id = "loading-screen" } = Astro.props;
     <img class="ls-logo" src="/assets/PanteraFelinasLogo.webp" alt="Felinas" width="1158" height="1020" fetchpriority="high" />
     <span class="ls-word">FELINAS</span>
 
-    <div class="ls-bar" role="progressbar" aria-label="Cargando">
+    <div class="ls-bar" role="progressbar" aria-label={loading}>
       <span class="ls-bar-fill"></span>
     </div>
 
-    <p class="ls-note">Cargando</p>
+    <p class="ls-note">{loading}</p>
   </div>
 
   <div class="ls-vignette" aria-hidden="true"></div>

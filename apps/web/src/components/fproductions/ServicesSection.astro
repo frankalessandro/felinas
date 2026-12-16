@@ -4,6 +4,68 @@
  * el peso visual lo llevan el tamaño del bloque, el color de brillo de cada uno (rosa/violeta)
  * y los anillos de neón de fondo. Shows en vivo manda; Modelaje cierra a todo el ancho.
  */
+import { getLang } from "../../i18n";
+
+const es = {
+  kicker: "Qué hacemos",
+  eyebrow: "Lo que podemos",
+  accent: "CREAR JUNTOS",
+  body: "Nos adaptamos a la esencia de tu proyecto para crear experiencias que conectan con tu público. Cuéntanos tu idea y diseñemos juntos la mejor forma de hacerla realidad.",
+  hot: "Lo más pedido",
+  services: [
+    {
+      title: "Shows en vivo",
+      desc: "Creamos momentos que combinan danza, energía y producción escénica para convertir cualquier evento en una experiencia memorable.",
+      points: ["Discotecas & bares", "Aperturas y cierres", "Coreografías temáticas"],
+    },
+    {
+      title: "Videos musicales",
+      desc: "Acompañamos artistas y producciones audiovisuales con dirección de movimiento, interpretación y presencia frente a cámara para potenciar cada escena.",
+      points: ["Videoclips", "Contenido audiovisual", "Dirección de movimiento"],
+    },
+    {
+      title: "Animación de eventos",
+      desc: "Acompañamos tu evento de principio a fin generando interacción, dinamismo y una experiencia que mantiene al público conectado en todo momento.",
+      points: ["Animación", "Recibimiento", "Shows intermedios"],
+    },
+    {
+      title: "Modelaje y potenciación de marcas",
+      desc: "Representamos marcas, productos y campañas a través de imagen, presencia y creación de contenido, conectando de forma auténtica con el público y nuestra esencia.",
+      points: ["Campañas TikTok / Reels", "Activaciones", "Lanzamientos"],
+    },
+  ],
+};
+const en: typeof es = {
+  kicker: "What we do",
+  eyebrow: "What we can",
+  accent: "CREATE TOGETHER",
+  body: "We adapt to the essence of your project to create experiences that connect with your audience. Tell us your idea and let's design the best way to make it happen, together.",
+  hot: "Most requested",
+  services: [
+    {
+      title: "Live shows",
+      desc: "We create moments that blend dance, energy and stage production to turn any event into a memorable experience.",
+      points: ["Nightclubs & bars", "Openings and closings", "Themed choreographies"],
+    },
+    {
+      title: "Music videos",
+      desc: "We support artists and audiovisual productions with movement direction, performance and on-camera presence to elevate every scene.",
+      points: ["Music videos", "Audiovisual content", "Movement direction"],
+    },
+    {
+      title: "Event hosting",
+      desc: "We're with your event from start to finish, driving interaction and momentum for an experience that keeps the audience engaged the whole time.",
+      points: ["Hosting", "Guest welcome", "Intermission shows"],
+    },
+    {
+      title: "Modeling and brand boosting",
+      desc: "We represent brands, products and campaigns through image, presence and content creation, connecting authentically with the audience and with our essence.",
+      points: ["TikTok / Reels campaigns", "Activations", "Launches"],
+    },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
+
 type Service = {
   title: string;
   desc: string;
@@ -17,36 +79,28 @@ type Service = {
 
 const services: Service[] = [
   {
-    title: "Shows en vivo",
-    desc: "Creamos momentos que combinan danza, energía y producción escénica para convertir cualquier evento en una experiencia memorable.",
-    points: ["Discotecas & bares", "Aperturas y cierres", "Coreografías temáticas"],
+    ...t.services[0],
     hot: true,
     tone: "255 0 106",
     toneLight: "255 142 196",
     size: "xl",
   },
   {
-    title: "Videos musicales",
-    desc: "Acompañamos artistas y producciones audiovisuales con dirección de movimiento, interpretación y presencia frente a cámara para potenciar cada escena.",
-    points: ["Videoclips", "Contenido audiovisual", "Dirección de movimiento"],
+    ...t.services[1],
     hot: false,
     tone: "177 77 255",
     toneLight: "214 160 255",
     size: "s",
   },
   {
-    title: "Animación de eventos",
-    desc: "Acompañamos tu evento de principio a fin generando interacción, dinamismo y una experiencia que mantiene al público conectado en todo momento.",
-    points: ["Animación", "Recibimiento", "Shows intermedios"],
+    ...t.services[2],
     hot: false,
     tone: "255 0 106",
     toneLight: "255 142 196",
     size: "s",
   },
   {
-    title: "Modelaje y potenciación de marcas",
-    desc: "Representamos marcas, productos y campañas a través de imagen, presencia y creación de contenido, conectando de forma auténtica con el público y nuestra esencia.",
-    points: ["Campañas TikTok / Reels", "Activaciones", "Lanzamientos"],
+    ...t.services[3],
     hot: true,
     tone: "177 77 255",
     toneLight: "214 160 255",
@@ -70,16 +124,15 @@ const spans = {
     <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-16">
       <div>
         <p class="font-display font-semibold text-[#ff006a] text-xs tracking-[0.35em] uppercase mb-5 flex items-center gap-3">
-          <span class="w-10 h-px bg-[#ff006a]"></span> Qué hacemos
+          <span class="w-10 h-px bg-[#ff006a]"></span> {t.kicker}
         </p>
         <h2 class="text-white">
-          <span class="title-eyebrow">Lo que podemos</span>
-          <span class="title-main"><span class="title-accent">CREAR JUNTOS</span></span>
+          <span class="title-eyebrow">{t.eyebrow}</span>
+          <span class="title-main"><span class="title-accent">{t.accent}</span></span>
         </h2>
       </div>
       <p class="text-white/60 max-w-sm text-sm md:text-base leading-relaxed">
-        Nos adaptamos a la esencia de tu proyecto para crear experiencias que conectan con tu público.
-        Cuéntanos tu idea y diseñemos juntos la mejor forma de hacerla realidad.
+        {t.body}
       </p>
     </div>
 
@@ -97,7 +150,7 @@ const spans = {
           <span class="bento-corner bento-corner--br" aria-hidden="true"></span>
 
           <div class="bento-content">
-            {s.hot && <span class="bento-hot">Lo más pedido</span>}
+            {s.hot && <span class="bento-hot">{t.hot}</span>}
             <h3 class="bento-title" data-neon-title>{s.title}</h3>
             <p>{s.desc}</p>
             <ul>

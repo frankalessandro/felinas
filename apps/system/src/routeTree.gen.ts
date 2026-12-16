@@ -14,7 +14,6 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PendingRouteImport } from './routes/pending'
-import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as AppAdminRouteRouteImport } from './routes/_app/admin/route'
 import { Route as AppStudentRouteRouteImport } from './routes/_app/student/route'
 import { Route as AppTeacherRouteRouteImport } from './routes/_app/teacher/route'
@@ -62,11 +61,6 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PendingRoute = PendingRouteImport.update({
   id: '/pending',
   path: '/pending',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ShowcaseRoute = ShowcaseRouteImport.update({
-  id: '/showcase',
-  path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAdminRouteRoute = AppAdminRouteRouteImport.update({
@@ -196,7 +190,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
-  '/showcase': typeof ShowcaseRoute
   '/admin': typeof AppAdminRouteRouteWithChildren
   '/student': typeof AppStudentRouteRouteWithChildren
   '/teacher': typeof AppTeacherRouteRouteWithChildren
@@ -227,7 +220,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
-  '/showcase': typeof ShowcaseRoute
   '/admin/activity': typeof AppAdminActivityRoute
   '/admin/agenda': typeof AppAdminAgendaRoute
   '/admin/attendance': typeof AppAdminAttendanceRoute
@@ -256,7 +248,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
-  '/showcase': typeof ShowcaseRoute
   '/_app/admin': typeof AppAdminRouteRouteWithChildren
   '/_app/student': typeof AppStudentRouteRouteWithChildren
   '/_app/teacher': typeof AppTeacherRouteRouteWithChildren
@@ -289,7 +280,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/onboarding'
     | '/pending'
-    | '/showcase'
     | '/admin'
     | '/student'
     | '/teacher'
@@ -320,7 +310,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/onboarding'
     | '/pending'
-    | '/showcase'
     | '/admin/activity'
     | '/admin/agenda'
     | '/admin/attendance'
@@ -348,7 +337,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/onboarding'
     | '/pending'
-    | '/showcase'
     | '/_app/admin'
     | '/_app/student'
     | '/_app/teacher'
@@ -381,7 +369,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PendingRoute: typeof PendingRoute
-  ShowcaseRoute: typeof ShowcaseRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -419,13 +406,6 @@ declare module '@tanstack/react-router' {
       path: '/pending'
       fullPath: '/pending'
       preLoaderRoute: typeof PendingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/showcase': {
-      id: '/showcase'
-      path: '/showcase'
-      fullPath: '/showcase'
-      preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/admin': {
@@ -700,7 +680,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PendingRoute: PendingRoute,
-  ShowcaseRoute: ShowcaseRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

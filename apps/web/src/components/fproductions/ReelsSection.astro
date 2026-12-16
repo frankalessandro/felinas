@@ -5,6 +5,41 @@ import posterReel3155 from "../../assets/fproductions/posters/reel-3155.webp";
 import posterReel3410 from "../../assets/fproductions/posters/reel-3410.webp";
 import posterReel3413 from "../../assets/fproductions/posters/reel-3413.webp";
 import posterReel9167 from "../../assets/fproductions/posters/reel-9167.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  eyebrow: "No te lo contamos",
+  accent: "MÍRALO",
+  bodyLead: "Shows, ensayos y producciones",
+  sound: "con sonido",
+  bodyTail: ". Elegí uno de la lista y miralo completo.",
+  soundBadge: "Con sonido",
+  scrollHint: "Scrollea para ver más",
+  play: "Reproducir con sonido",
+  reels: [
+    { alt: "Presentación de F Productions", tag: "Producción", title: "Puesta en escena" },
+    { alt: "Show de F Productions en vivo", tag: "Main stage", title: "El show completo" },
+    { alt: "Coreografía de F Productions", tag: "Coreografía", title: "Ensayo y precisión" },
+    { alt: "Show de F Productions en discoteca", tag: "Discotecas", title: "Noche cerrada" },
+  ],
+};
+const en: typeof es = {
+  eyebrow: "Don't take our word for it",
+  accent: "WATCH IT",
+  bodyLead: "Shows, rehearsals and productions",
+  sound: "with sound",
+  bodyTail: ". Pick one from the list and watch it in full.",
+  soundBadge: "With sound",
+  scrollHint: "Scroll to see more",
+  play: "Play with sound",
+  reels: [
+    { alt: "F Productions performance", tag: "Production", title: "Staging" },
+    { alt: "F Productions live show", tag: "Main stage", title: "The full show" },
+    { alt: "F Productions choreography", tag: "Choreography", title: "Rehearsal and precision" },
+    { alt: "F Productions nightclub show", tag: "Nightclubs", title: "Late night" },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
 
 type Reel = {
   file: string;
@@ -19,10 +54,10 @@ type Reel = {
  * viven en GallerySection, intercalados con las fotos.
  */
 const REELS: Reel[] = [
-  { file: "reel-9167", poster: posterReel9167, alt: "Presentación de F Productions", tag: "Producción", title: "Puesta en escena" },
-  { file: "reel-3413", poster: posterReel3413, alt: "Show de F Productions en vivo", tag: "Main stage", title: "El show completo" },
-  { file: "reel-3155", poster: posterReel3155, alt: "Coreografía de F Productions", tag: "Coreografía", title: "Ensayo y precisión" },
-  { file: "reel-3410", poster: posterReel3410, alt: "Show de F Productions en discoteca", tag: "Discotecas", title: "Noche cerrada" },
+  { file: "reel-9167", poster: posterReel9167, ...t.reels[0] },
+  { file: "reel-3413", poster: posterReel3413, ...t.reels[1] },
+  { file: "reel-3155", poster: posterReel3155, ...t.reels[2] },
+  { file: "reel-3410", poster: posterReel3410, ...t.reels[3] },
 ];
 import ReelLightbox from "../shared/ReelLightbox.astro";
 ---
@@ -38,12 +73,11 @@ import ReelLightbox from "../shared/ReelLightbox.astro";
   <div class="container px-4 md:px-8 relative z-10">
     <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
       <h2 class="text-white">
-        <span class="title-eyebrow">No te lo contamos</span>
-        <span class="title-main"><span class="title-accent">MÍRALO</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main"><span class="title-accent">{t.accent}</span></span>
       </h2>
       <p class="text-white/60 max-w-sm text-sm md:text-base leading-relaxed">
-        Shows, ensayos y producciones <span class="text-white font-medium">con sonido</span>. Elegí
-        uno de la lista y miralo completo.
+        {t.bodyLead} <span class="text-white font-medium">{t.sound}</span>{t.bodyTail}
       </p>
     </div>
 
@@ -96,7 +130,7 @@ import ReelLightbox from "../shared/ReelLightbox.astro";
                 <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                 <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
               </svg>
-              <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">Con sonido</span>
+              <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">{t.soundBadge}</span>
             </span>
 
             <span class="absolute inset-0 grid place-items-center">
@@ -107,7 +141,7 @@ import ReelLightbox from "../shared/ReelLightbox.astro";
               </span>
             </span>
 
-            <span data-stage-title class="absolute bottom-5 left-5 right-5 text-left font-display font-bold text-white text-lg leading-tight">
+            <span data-stage-title data-i18n-skip class="absolute bottom-5 left-5 right-5 text-left font-display font-bold text-white text-lg leading-tight">
               {REELS[0].title}
             </span>
           </button>
@@ -147,7 +181,7 @@ import ReelLightbox from "../shared/ReelLightbox.astro";
             aria-hidden="true"
           >
             <span class="text-white/45 text-[10px] font-semibold uppercase tracking-[0.3em]">
-              Scrollea para ver más
+              {t.scrollHint}
             </span>
             <div class="w-6 h-9 rounded-full border border-white/25 flex justify-center pt-1.5" data-ambient="bounce">
               <span class="w-1 h-1.5 rounded-full bg-[#ff006a]"></span>
@@ -170,7 +204,7 @@ import ReelLightbox from "../shared/ReelLightbox.astro";
                 data-caption={reel.title}
                 type="button"
                 aria-current={i === 0 ? "true" : "false"}
-                aria-label={`Reproducir con sonido: ${reel.title}`}
+                aria-label={`${t.play}: ${reel.title}`}
                 class="reel-row group/row relative w-full flex items-baseline gap-4 md:gap-7 py-5 md:py-7 text-left cursor-pointer"
               >
                 {/* Barra que entra desde la izquierda al activarse */}

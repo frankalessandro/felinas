@@ -1,4 +1,9 @@
 ---
+import { getLang } from "../../i18n";
+
+const es = { player: "Reproductor de video", close: "Cerrar video", prev: "Reel anterior", next: "Reel siguiente" };
+const en: typeof es = { player: "Video player", close: "Close video", prev: "Previous reel", next: "Next reel" };
+const t = getLang(Astro) === "en" ? en : es;
 ---
 
 <!--
@@ -11,13 +16,13 @@
   aria-hidden="true"
   role="dialog"
   aria-modal="true"
-  aria-label="Reproductor de video"
+  aria-label={t.player}
   class="fixed inset-0 z-[100] grid place-items-center bg-black/90 backdrop-blur-md p-4"
 >
   <button
     data-reel-close
     type="button"
-    aria-label="Cerrar video"
+    aria-label={t.close}
     class="absolute top-5 right-5 z-20 grid place-items-center w-12 h-12 rounded-full bg-white/10 border border-white/20 text-white transition-colors hover:bg-[#ff006a]"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="w-6 h-6">
@@ -28,7 +33,7 @@
   <button
     data-reel-prev
     type="button"
-    aria-label="Reel anterior"
+    aria-label={t.prev}
     class="absolute left-2 md:left-8 top-1/2 -translate-y-1/2 z-20 grid place-items-center w-11 h-11 md:w-14 md:h-14 rounded-full bg-white/10 border border-white/20 text-white transition-colors hover:bg-[#ff006a]"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">
@@ -38,7 +43,7 @@
   <button
     data-reel-next
     type="button"
-    aria-label="Reel siguiente"
+    aria-label={t.next}
     class="absolute right-2 md:right-8 top-1/2 -translate-y-1/2 z-20 grid place-items-center w-11 h-11 md:w-14 md:h-14 rounded-full bg-white/10 border border-white/20 text-white transition-colors hover:bg-[#ff006a]"
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 md:w-6 md:h-6">

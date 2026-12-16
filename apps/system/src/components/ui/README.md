@@ -30,6 +30,3 @@ import { CalendarView, type CalendarEvent } from '@/components/calendar'
 
 `CalendarView` compone `WeekNavigator` + `WeekGrid` (desde `md`) o `DayStrip` + `AgendaList` (móvil). Recibe `CalendarEvent[]` ya transformados: el mapeo desde la base de datos vive en cada feature. Las funciones puras de layout (`groupEventsByDay`, `layoutDayEvents`, `getVisibleRange`) están en `calendar/lib.ts`.
 
-## Showcase
-
-`__showcase__/Showcase.tsx` renderiza todo con datos falsos. Es temporal: no se monta en producción.

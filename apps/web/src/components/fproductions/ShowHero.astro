@@ -1,9 +1,31 @@
 ---
 import { Image } from "astro:assets";
 import fotoGrupal from "../../assets/fproductions/foto-grupal.webp";
+import { getLang } from "../../i18n";
+import { whatsappURL } from "../../scripts/whatsapp";
 
-const WHATSAPP_URL =
-  "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20contratar%20un%20show%20de%20Felinas";
+const es = {
+  titleLead: "LLEVAMOS",
+  titleAccent: "TU IDEA",
+  titleTail: "Al escenario",
+  introAfterBrand:
+    "es el equipo comercial de Felinas. Creamos experiencias que se adaptan al formato de cada proyecto: shows en vivo, acompañamiento para artistas, videoclips, campañas digitales, activaciones de marca, modelaje y creación de contenido. Transformamos cada presentación en un momento que conecta con el público.",
+  cta: "Contratar show",
+  message: "¡Hola! Quiero contratar un show de Felinas",
+  photoAlt: "El equipo de F Productions",
+};
+const en: typeof es = {
+  titleLead: "WE TAKE",
+  titleAccent: "YOUR IDEA",
+  titleTail: "To the stage",
+  introAfterBrand:
+    "is Felinas' commercial team. We create experiences tailored to the format of each project: live shows, artist support, music videos, digital campaigns, brand activations, modeling and content creation. We turn every performance into a moment that connects with the audience.",
+  cta: "Book a show",
+  message: "Hi! I'd like to book a Felinas show",
+  photoAlt: "The F Productions team",
+};
+const t = getLang(Astro) === "en" ? en : es;
+const WHATSAPP_URL = whatsappURL(t.message);
 ---
 
 <section
@@ -51,18 +73,15 @@ const WHATSAPP_URL =
           data-hero-fade
           class="mb-7 text-white"
         >
-          <span class="title-main" style="font-size: clamp(3.2rem, 8vw, 8rem);">LLEVAMOS <span class="title-accent">TU IDEA</span></span>
-          <span class="title-eyebrow !mb-0 mt-4" style="font-size: clamp(1.4rem, 3.6vw, 3rem);">Al escenario</span>
+          <span class="title-main" style="font-size: clamp(3.2rem, 8vw, 8rem);">{t.titleLead} <span class="title-accent">{t.titleAccent}</span></span>
+          <span class="title-eyebrow !mb-0 mt-4" style="font-size: clamp(1.4rem, 3.6vw, 3rem);">{t.titleTail}</span>
         </h1>
 
         <p
           data-hero-fade
           class="text-base md:text-xl text-white/70 leading-relaxed mb-9 font-light max-w-xl mx-auto lg:mx-0"
         >
-          <span class="text-white font-medium">F Productions</span> es el equipo comercial de Felinas.
-          Creamos experiencias que se adaptan al formato de cada proyecto: shows en vivo, acompañamiento
-          para artistas, videoclips, campañas digitales, activaciones de marca, modelaje y creación de
-          contenido. Transformamos cada presentación en un momento que conecta con el público.
+          <span class="text-white font-medium">F Productions</span> {t.introAfterBrand}
         </p>
 
         <div data-hero-fade class="flex justify-center lg:justify-start">
@@ -73,7 +92,7 @@ const WHATSAPP_URL =
             class="cta-flame group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full text-white font-display font-bold text-sm tracking-wider uppercase transition-all hover:scale-105 overflow-hidden"
           >
             <span class="relative z-10 flex items-center gap-3">
-              Contratar show
+              {t.cta}
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="group-hover:translate-x-1 transition-transform">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
@@ -103,7 +122,7 @@ const WHATSAPP_URL =
             <div class="hero-cut absolute inset-0 overflow-hidden bg-white">
               <Image quality={74}
                 src={fotoGrupal}
-                alt="El equipo de F Productions"
+                alt={t.photoAlt}
                 widths={[440, 700, 1000, 1280]}
                 sizes="(max-width: 1024px) 70vw, 40vw"
                 loading="eager"

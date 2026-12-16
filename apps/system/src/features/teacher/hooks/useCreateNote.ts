@@ -12,6 +12,7 @@ export function useCreateNote() {
       toast.success({ title: 'Nota guardada' })
       void queryClient.invalidateQueries({ queryKey: teacherKeys.studentNotes(note.student_id) })
       if (note.session_id) void queryClient.invalidateQueries({ queryKey: teacherKeys.sessionNotes(note.session_id) })
+      void queryClient.invalidateQueries({ queryKey: teacherKeys.noteDates(note.author_id) })
     },
     onError: (error) => toast.error({ title: 'No pudimos guardar la nota', description: getErrorMessage(error) }),
   })

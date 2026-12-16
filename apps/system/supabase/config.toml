@@ -1,0 +1,14 @@
+# Configuración de la CLI de Supabase (instalada en la máquina; ver supabase/README.md) y de los scripts db:*.
+# Aquí se usa para tres cosas: enlazar el proyecto real (`supabase link`), ver y aplicar migraciones
+# (`pnpm db:status`, `pnpm db:push`) y generar los tipos (`pnpm db:types`).
+# El entorno local NO es `supabase start`: es el Postgres de docker/compose.yml (ver docker/README.md).
+project_id = "felinas-system"
+
+[db]
+# Misma versión que docker/compose.yml. Si el proyecto de Supabase usa otra, `supabase link` lo avisa.
+major_version = 17
+
+[db.seed]
+# Solo para `supabase db reset` local. `db push` nunca lo aplica a menos que se pase --include-seed.
+enabled = true
+sql_paths = ["./seed.sql"]

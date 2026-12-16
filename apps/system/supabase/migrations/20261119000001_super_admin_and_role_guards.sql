@@ -1,4 +1,4 @@
--- Super admin y guardas de rol (mismo esquema que el panel de Loirn).
+-- Super admin y guardas de rol.
 --
 --   super admin  = la cuenta oficial de la academia (oficial.felinas@gmail.com). Es la única que da o
 --                  quita el rol admin y la única que puede modificar a otros administradores.

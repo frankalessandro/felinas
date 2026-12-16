@@ -4,6 +4,35 @@ import maeImg from "../../assets/academia/clase-twerk-avanzado.webp";
 import andreaImg from "../../assets/academia/profe-andrea.webp";
 import hipHopImg from "../../assets/academia/clase-hip-hop.webp";
 import breakingImg from "../../assets/academia/clase-breaking.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  eyebrow: "Quienes te guían",
+  lead: "TUS",
+  accent: "INSTRUCTORES",
+  body: "Bailarines y entrenadores en activo. Cada clase la dicta quien vive ese estilo, en grupos de máximo 6 personas.",
+  onInstagram: "en Instagram",
+  classes: {
+    mae: ["Twerk Recreativo", "Twerk Avanzado"],
+    angelica: ["Urbano"],
+    evels: ["Breaking"],
+    andrea: ["Flex", "Yoga", "Gimnasia"],
+  },
+};
+const en: typeof es = {
+  eyebrow: "The people guiding you",
+  lead: "YOUR",
+  accent: "INSTRUCTORS",
+  body: "Active dancers and trainers. Every class is taught by someone who lives that style, in groups of 6 people max.",
+  onInstagram: "on Instagram",
+  classes: {
+    mae: ["Recreational Twerk", "Advanced Twerk"],
+    angelica: ["Urban"],
+    evels: ["Breaking"],
+    andrea: ["Flex", "Yoga", "Gymnastics"],
+  },
+};
+const t = getLang(Astro) === "en" ? en : es;
 
 type Instructor = {
   name: string;
@@ -17,10 +46,10 @@ type Instructor = {
 };
 
 const instructors: Instructor[] = [
-  { name: "Mae", classes: ["Twerk Recreativo", "Twerk Avanzado"], social: "https://www.instagram.com/mae.aleja", image: maeImg, pos: "50% 30%", tone: { from: "#ff006a", to: "#b5179e" } },
-  { name: "Angélica", classes: ["Urbano"], social: "https://www.instagram.com/angee.ortizg", image: hipHopImg, pos: "50% 30%", tone: { from: "#e0127f", to: "#7b2cbf" } },
-  { name: "Jahn Evels", classes: ["Breaking"], social: "https://www.instagram.com/bboyevelss", image: breakingImg, pos: "50% 35%", tone: { from: "#c2188f", to: "#4a1d96" } },
-  { name: "Andrea Altamirano", classes: ["Flex", "Yoga", "Gimnasia"], social: "https://www.instagram.com/andrealtamirano_", image: andreaImg, pos: "50% 12%", tone: { from: "#d946ef", to: "#7c3aed" } },
+  { name: "Mae", classes: t.classes.mae, social: "https://www.instagram.com/mae.aleja", image: maeImg, pos: "50% 30%", tone: { from: "#ff006a", to: "#b5179e" } },
+  { name: "Angélica", classes: t.classes.angelica, social: "https://www.instagram.com/angee.ortizg", image: hipHopImg, pos: "50% 30%", tone: { from: "#e0127f", to: "#7b2cbf" } },
+  { name: "Jahn Evels", classes: t.classes.evels, social: "https://www.instagram.com/bboyevelss", image: breakingImg, pos: "50% 35%", tone: { from: "#c2188f", to: "#4a1d96" } },
+  { name: "Andrea Altamirano", classes: t.classes.andrea, social: "https://www.instagram.com/andrealtamirano_", image: andreaImg, pos: "50% 12%", tone: { from: "#d946ef", to: "#7c3aed" } },
 ];
 ---
 
@@ -36,11 +65,11 @@ const instructors: Instructor[] = [
   <div class="container px-4 relative z-10">
     <div data-reveal class="max-w-3xl mb-14 md:mb-20">
       <h2 class="text-foreground">
-        <span class="title-eyebrow">Quienes te guían</span>
-        <span class="title-main" style="font-size: clamp(1.8rem, 8.6vw, 5.5rem);">TUS <span class="title-accent">INSTRUCTORES</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main" style="font-size: clamp(1.8rem, 8.6vw, 5.5rem);">{t.lead} <span class="title-accent">{t.accent}</span></span>
       </h2>
       <p class="mt-5 text-muted-foreground text-base md:text-lg leading-relaxed font-light max-w-xl">
-        Bailarines y entrenadores en activo. Cada clase la dicta quien vive ese estilo, en grupos de máximo 6 personas.
+        {t.body}
       </p>
     </div>
 
@@ -49,7 +78,7 @@ const instructors: Instructor[] = [
     <ul data-curtain class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-14 pb-6">
       {instructors.map((p, i) => (
         <li data-curtain-tile class:list={["instructor group", i % 2 === 1 && "lg:mt-12"]} style={`--g1:${p.tone.from};--g2:${p.tone.to}`}>
-          <a href={p.social} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} en Instagram`} class="block">
+          <a href={p.social} target="_blank" rel="noopener noreferrer" aria-label={`${p.name} ${t.onInstagram}`} class="block">
             <div class="relative">
               <!-- Luz de color detrás: apenas un tinte del tono de la persona; el color fuerte queda dentro de la tarjeta, que es donde da contraste -->
               <!-- El wrapper lleva la animación (autoAlpha) y el interior su opacidad propia: si fueran el mismo elemento, la animación pisaría la opacidad baja -->

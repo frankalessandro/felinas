@@ -6,6 +6,39 @@ import posterClip3199 from "../../assets/fproductions/posters/clip-3199.webp";
 import posterClip9941 from "../../assets/fproductions/posters/clip-9941.webp";
 import posterClip3414 from "../../assets/fproductions/posters/clip-3414.webp";
 import posterReel2543 from "../../assets/fproductions/posters/reel-2543.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  eyebrow: "Momentos que hablan",
+  accent: "POR SÍ SOLOS",
+  body: "Clips reales, con sonido, de cómo vivimos cada escenario, cada producción y cada experiencia que creamos junto a nuestros clientes.",
+  sound: "Con sonido",
+  play: "Reproducir con sonido",
+  cards: [
+    { alt: "Coreografía de F Productions", title: "Así se ve en vivo" },
+    { alt: "F Productions antes de salir a escena", title: "Antes de salir a escena" },
+    { alt: "Presentación de F Productions", title: "Puesta en escena" },
+    { alt: "F Productions en vivo", title: "Así suena en vivo" },
+    { alt: "Show de F Productions", title: "Cada detalle cuenta" },
+    { alt: "F Productions en evento", title: "Energía en vivo" },
+  ],
+};
+const en: typeof es = {
+  eyebrow: "Moments that speak",
+  accent: "FOR THEMSELVES",
+  body: "Real clips, with sound, of how we live every stage, every production and every experience we create alongside our clients.",
+  sound: "With sound",
+  play: "Play with sound",
+  cards: [
+    { alt: "F Productions choreography", title: "This is how it looks live" },
+    { alt: "F Productions before going on stage", title: "Before going on stage" },
+    { alt: "F Productions performance", title: "Staging" },
+    { alt: "F Productions live", title: "This is how it sounds live" },
+    { alt: "F Productions show", title: "Every detail counts" },
+    { alt: "F Productions at an event", title: "Live energy" },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
 
 type Tile = {
   file: string;
@@ -21,12 +54,12 @@ type Tile = {
  * en CinematicSection, que usa el mismo mecanismo pero en formato 16:9.
  */
 const CARDS: Tile[] = [
-  { file: "clip-3144", poster: posterClip3144, alt: "Coreografía de F Productions", title: "Así se ve en vivo" },
-  { file: "clip-3803", poster: posterClip3803, alt: "F Productions antes de salir a escena", title: "Antes de salir a escena" },
-  { file: "clip-3199", poster: posterClip3199, alt: "Presentación de F Productions", title: "Puesta en escena" },
-  { file: "clip-9941", poster: posterClip9941, alt: "F Productions en vivo", title: "Así suena en vivo" },
-  { file: "clip-3414", poster: posterClip3414, alt: "Show de F Productions", title: "Cada detalle cuenta" },
-  { file: "reel-2543", poster: posterReel2543, alt: "F Productions en evento", title: "Energía en vivo" },
+  { file: "clip-3144", poster: posterClip3144, ...t.cards[0] },
+  { file: "clip-3803", poster: posterClip3803, ...t.cards[1] },
+  { file: "clip-3199", poster: posterClip3199, ...t.cards[2] },
+  { file: "clip-9941", poster: posterClip9941, ...t.cards[3] },
+  { file: "clip-3414", poster: posterClip3414, ...t.cards[4] },
+  { file: "reel-2543", poster: posterReel2543, ...t.cards[5] },
 ];
 
 const total = String(CARDS.length).padStart(2, "0");
@@ -45,12 +78,11 @@ for (let i = 0; i < CARDS.length; i += 2) ROWS.push(CARDS.slice(i, i + 2));
   <div class="container px-4 md:px-8 relative z-10">
     <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16 md:mb-20">
       <h2 class="text-white">
-        <span class="title-eyebrow">Momentos que hablan</span>
-        <span class="title-main"><span class="title-accent">POR SÍ SOLOS</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main"><span class="title-accent">{t.accent}</span></span>
       </h2>
       <p class="text-white/60 max-w-sm text-sm md:text-base leading-relaxed">
-        Clips reales, con sonido, de cómo vivimos cada escenario, cada producción y cada experiencia
-        que creamos junto a nuestros clientes.
+        {t.body}
       </p>
     </div>
   </div>
@@ -104,7 +136,7 @@ for (let i = 0; i < CARDS.length; i += 2) ROWS.push(CARDS.slice(i, i + 2));
                   data-src={`/videos/${item.file}.mp4`}
                   data-caption={item.title}
                   data-orientation="portrait"
-                  aria-label={`Reproducir con sonido: ${item.title}`}
+                  aria-label={`${t.play}: ${item.title}`}
                   class="absolute inset-0 z-30 grid cursor-pointer place-items-center"
                 >
                   <span class="grid h-12 w-12 place-items-center rounded-full border border-white/25 bg-black/50 text-white shadow-lg shadow-black/40 backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:border-[#ff006a] group-hover:bg-[#ff006a] sm:h-16 sm:w-16">
@@ -119,7 +151,7 @@ for (let i = 0; i < CARDS.length; i += 2) ROWS.push(CARDS.slice(i, i + 2));
                     <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
                     <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
                   </svg>
-                  <span class="hidden text-[9px] font-bold uppercase tracking-[0.25em] text-white sm:inline">Con sonido</span>
+                  <span class="hidden text-[9px] font-bold uppercase tracking-[0.25em] text-white sm:inline">{t.sound}</span>
                 </span>
 
                 <div class="pointer-events-none absolute bottom-3 left-3 right-3 z-30 sm:bottom-6 sm:left-6 sm:right-6">

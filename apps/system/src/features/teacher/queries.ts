@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { getTeacherByProfile, listActiveTeachers, listSessionNotes, listSessionRoster, listStudentBookings, listStudentNotes } from './api/teacher.api'
+import { getTeacherByProfile, listActiveTeachers, listMyNoteDates, listSessionNotes, listSessionRoster, listStudentBookings, listStudentNotes } from './api/teacher.api'
 import { groupStudents } from './lib'
 
 export const teacherKeys = {
@@ -9,6 +9,7 @@ export const teacherKeys = {
   sessionNotes: (sessionId: string) => [...teacherKeys.all, 'session-notes', sessionId] as const,
   students: (teacherId: string, fromIso: string) => [...teacherKeys.all, 'students', teacherId, fromIso] as const,
   studentNotes: (studentId: string) => [...teacherKeys.all, 'student-notes', studentId] as const,
+  noteDates: (authorId: string) => [...teacherKeys.all, 'note-dates', authorId] as const,
 }
 
 export const currentTeacherQuery = (profileId: string) =>
@@ -34,3 +35,6 @@ export const teacherStudentsQuery = (teacherId: string, fromIso: string) =>
 
 export const studentNotesQuery = (studentId: string) =>
   queryOptions({ queryKey: teacherKeys.studentNotes(studentId), queryFn: () => listStudentNotes(studentId) })
+
+export const myNoteDatesQuery = (authorId: string) =>
+  queryOptions({ queryKey: teacherKeys.noteDates(authorId), queryFn: () => listMyNoteDates(authorId) })

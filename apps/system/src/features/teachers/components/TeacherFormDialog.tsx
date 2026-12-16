@@ -60,7 +60,7 @@ export function TeacherFormDialog({ teacher, onClose }: TeacherFormDialogProps) 
             <Input type="tel" value={values.phone} onChange={(e) => setValue('phone', e.target.value)} placeholder="300 123 4567" />
           </Field>
           <Field label="Instagram" error={errors.instagram} hint="Usuario, sin enlace.">
-            <Input value={values.instagram} onChange={(e) => setValue('instagram', e.target.value)} placeholder="@pantera.felinas" autoCapitalize="none" />
+            <Input value={values.instagram} onChange={(e) => setValue('instagram', e.target.value)} placeholder="@usuario" autoCapitalize="none" />
           </Field>
         </div>
         <Field label="Bio" error={errors.bio}>

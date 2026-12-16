@@ -19,14 +19,14 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, eyebrow, accent, description, actions, icon, iconTone = 'rosa', className }: PageHeaderProps) {
   return (
-    <header className={cn('flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between', className)}>
+    <header className={cn('flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between', className)}>
       <div className="flex min-w-0 items-start gap-4">
         {icon && <IconTile icon={icon} tone={iconTone} size="lg" className="mt-0.5 hidden sm:grid" />}
         <div className="flex min-w-0 flex-col gap-1.5">
-          {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-rosa-hover">{eyebrow}</p>}
-          <h1 className="animate-fade-up font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-[1.875rem]">
+          {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.14em] text-chicle">{eyebrow}</p>}
+          <h1 className="animate-fade-up font-display text-2xl font-bold leading-tight tracking-tight sm:text-[1.75rem]">
             {title}
-            {accent && <span className="ml-2 text-gradient-felinas">{accent}</span>}
+            {accent && <span className="ml-2 inline-block animate-pop-in text-gradient-felinas [animation-delay:120ms]">{accent}</span>}
           </h1>
           {description && <p className="max-w-2xl text-sm text-fg-muted">{description}</p>}
         </div>

@@ -139,7 +139,7 @@ export function SessionDetailDialog({ sessionId, onClose, onEdit, promptAddStude
         onOpenChange={(open) => !open && onClose()}
         title={data?.title ?? data?.class_type?.name ?? 'Clase'}
         description="Detalle de la clase y sus reservas."
-        className="md:max-w-2xl"
+        variant="side"
       >
         <AsyncContent isLoading={session.isLoading} error={session.error} onRetry={() => void session.refetch()}>
           {data && (

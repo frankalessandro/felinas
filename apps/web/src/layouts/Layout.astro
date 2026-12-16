@@ -1,24 +1,45 @@
 ---
 import "../styles/global.css";
+import { getLang, localizePath, LANGS } from "../i18n";
 
 interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  /** Datos estructurados (schema.org) de la página, para Google. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const {
-  title = "Felinas — Academia de danza urbana y shows en vivo",
-  description = "Empoderamiento femenino a través de la danza. Twerk, hip hop, breaking y más.",
-  ogImage = "/felinas-og.jpg",
-} = Astro.props;
+const lang = getLang(Astro);
+
+const es = {
+  title: "Felinas — Academia de danza urbana y shows en vivo",
+  description: "Empoderamiento femenino a través de la danza. Twerk, hip hop, breaking y más.",
+  ogAlt: "Felinas — academia de danza y shows en vivo",
+  ogLocale: "es_CO",
+};
+const en: typeof es = {
+  title: "Felinas — Urban dance academy and live shows",
+  description: "Female empowerment through dance. Twerk, hip hop, breaking and more.",
+  ogAlt: "Felinas — dance academy and live shows",
+  ogLocale: "en_US",
+};
+const t = lang === "en" ? en : es;
+
+const { title = t.title, description = t.description, ogImage = "/felinas-og.jpg", jsonLd } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Versiones alternativas para buscadores: misma página en cada idioma.
+// La 404 no tiene versión por idioma: no lleva alternativas.
+const isNotFound = /\/404\/?$/.test(Astro.url.pathname);
+const alternates = isNotFound
+  ? []
+  : LANGS.map((l) => ({ lang: l, href: new URL(localizePath(l, Astro.url.pathname), Astro.site).href }));
 const ogImageURL = new URL(ogImage, Astro.site);
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,6 +65,9 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <link rel="icon" type="image/svg+xml" href="/assets/PanteraFelinasLogo.svg" />
     <link rel="apple-touch-icon" href="/favicon-180.png" />
     <link rel="canonical" href={canonicalURL} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    {alternates.length > 0 && <link rel="alternate" hreflang="x-default" href={alternates[0].href} />}
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />}
 
     <!-- Fuentes autoalojadas (ver @font-face en global.css). El preload las pide en paralelo con el
          CSS; crossorigin es obligatorio aunque sean del mismo origen, o el navegador las descarga dos veces. -->
@@ -62,15 +86,15 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Felinas — academia de danza y shows en vivo" />
-    <meta property="og:locale" content="es_AR" />
+    <meta property="og:image:alt" content={t.ogAlt} />
+    <meta property="og:locale" content={t.ogLocale} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
-    <meta name="twitter:image:alt" content="Felinas — academia de danza y shows en vivo" />
+    <meta name="twitter:image:alt" content={t.ogAlt} />
   </head>
   <body>
     <slot />

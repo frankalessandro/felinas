@@ -3,6 +3,10 @@
  * Navegación única para academia y F Productions.
  * Antes eran dos componentes casi idénticos (Navbar + ShowNavbar); acá cambia el tema por `side`.
  */
+import LangToggle from "./LangToggle.astro";
+import { getLang, localizePath } from "../../i18n";
+import { whatsappURL } from "../../scripts/whatsapp";
+
 type Side = "academia" | "show";
 
 interface Props {
@@ -10,6 +14,47 @@ interface Props {
 }
 
 const { side } = Astro.props;
+const lang = getLang(Astro);
+
+const es = {
+  academia: {
+    links: ["Inicio", "Clases", "Membresías", "FAQs", "Contacto"],
+    cta: "Agenda tu clase",
+    ctaMessage: "¡Hola! Quiero agendar mi clase en Felinas",
+    crossNote: "Shows en vivo",
+  },
+  show: {
+    links: ["Nosotras", "Reels", "Equipo", "Producción", "Servicios", "Galería", "Proceso"],
+    cta: "Cotizar show",
+    ctaMessage: "¡Hola! Quiero contratar un show de Felinas",
+    crossNote: "Clases y formación",
+  },
+  crossAcademia: "Academia",
+  back: "Volver al inicio",
+  sections: "Secciones",
+  menuOpen: "Abrir menú",
+  menuClose: "Cerrar menú",
+};
+const en: typeof es = {
+  academia: {
+    links: ["Home", "Classes", "Memberships", "FAQs", "Contact"],
+    cta: "Book your class",
+    ctaMessage: "Hi! I'd like to book my class at Felinas",
+    crossNote: "Live shows",
+  },
+  show: {
+    links: ["About us", "Reels", "Team", "Production", "Services", "Gallery", "Process"],
+    cta: "Get a quote",
+    ctaMessage: "Hi! I'd like to book a Felinas show",
+    crossNote: "Classes and training",
+  },
+  crossAcademia: "Academy",
+  back: "Back to home",
+  sections: "Sections",
+  menuOpen: "Open menu",
+  menuClose: "Close menu",
+};
+const t = lang === "en" ? en : es;
 
 const CONFIG = {
   academia: {
@@ -20,18 +65,9 @@ const CONFIG = {
     // El CTA va aparte del acento: es fondo con texto blanco encima, así que se
     // mantiene en el tramo profundo del rosa para que el label se lea.
     ctaGradient: "linear-gradient(115deg, #E8115B 0%, #A50E48 100%)",
-    links: [
-      { label: "Inicio", href: "#inicio" },
-      { label: "Clases", href: "#clases" },
-      { label: "Membresías", href: "#membresias" },
-      { label: "FAQs", href: "#comunidad" },
-      { label: "Contacto", href: "#contacto" },
-    ],
-    cta: {
-      label: "Agenda tu clase",
-      href: "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20agendar%20mi%20clase%20en%20Felinas",
-    },
-    cross: { label: "F Productions", href: "/show", note: "Shows en vivo" },
+    links: ["#inicio", "#clases", "#membresias", "#comunidad", "#contacto"].map((href, i) => ({ label: t.academia.links[i], href })),
+    cta: { label: t.academia.cta, href: whatsappURL(t.academia.ctaMessage) },
+    cross: { label: "F Productions", href: localizePath(lang, "/show"), note: t.academia.crossNote },
     // Sobre fondo claro el degradado va de rosa vivo a rosa profundo, para no perder contraste.
     gradient: "linear-gradient(115deg, #FF4D86 0%, #E8115B 48%, #A50E48 100%)",
   },
@@ -44,20 +80,12 @@ const CONFIG = {
     accentGradient: "linear-gradient(90deg, #FF6FA5 0%, #FF006A 55%, #C2004F 100%)",
     // Tramo profundo del magenta: el CTA lleva texto blanco encima.
     ctaGradient: "linear-gradient(115deg, #FF006A 0%, #B00350 100%)",
-    links: [
-      { label: "Nosotras", href: "#nosotras" },
-      { label: "Reels", href: "#reels" },
-      { label: "Equipo", href: "#equipo" },
-      { label: "Producción", href: "#produccion" },
-      { label: "Servicios", href: "#servicios" },
-      { label: "Galería", href: "#galeria" },
-      { label: "Proceso", href: "#proceso" },
-    ],
-    cta: {
-      label: "Cotizar show",
-      href: "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20contratar%20un%20show%20de%20Felinas",
-    },
-    cross: { label: "Academia", href: "/academia", note: "Clases y formación" },
+    links: ["#nosotras", "#reels", "#equipo", "#produccion", "#servicios", "#galeria", "#proceso"].map((href, i) => ({
+      label: t.show.links[i],
+      href,
+    })),
+    cta: { label: t.show.cta, href: whatsappURL(t.show.ctaMessage) },
+    cross: { label: t.crossAcademia, href: localizePath(lang, "/academia"), note: t.show.crossNote },
     // Sobre fondo oscuro arranca casi blanco para que el trazo del logo se lea.
     // El tramo de color pasó de morado (#C084FC → #7C0475) al rosa de marca: el
     // logotipo era la mancha de morado más visible del navbar.
@@ -74,7 +102,7 @@ const theme = side === "academia" ? "light" : "dark";
 <header class:list={["nav", theme === "light" && "is-light"]} data-nav style={`--accent: ${accent}; --accent-gradient: ${accentGradient}; --cta-gradient: ${ctaGradient}; --brand-gradient: ${gradient}`}>
   <div class="nav-bar" data-nav-bar>
     <!-- Volver a la landing -->
-    <a class="nav-back" href="/" aria-label="Volver al inicio">
+    <a class="nav-back" href={localizePath(lang, "/")} aria-label={t.back}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path>
       </svg>
@@ -85,7 +113,7 @@ const theme = side === "academia" ? "light" : "dark";
       <span class="nav-brand-word">{wordmark}</span>
     </a>
 
-    <nav class="nav-links" aria-label="Secciones">
+    <nav class="nav-links" aria-label={t.sections}>
       {
         links.map((l) => (
           <a href={l.href} data-nav-link data-spy={l.href}>
@@ -95,9 +123,19 @@ const theme = side === "academia" ? "light" : "dark";
       }
     </nav>
 
+    <LangToggle />
+
     <a class="nav-cta" href={cta.href} target="_blank" rel="noopener noreferrer">{cta.label}</a>
 
-    <button class="nav-burger" data-nav-toggle aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-panel">
+    <button
+      class="nav-burger"
+      data-nav-toggle
+      aria-label={t.menuOpen}
+      data-t-open={t.menuOpen}
+      data-t-close={t.menuClose}
+      aria-expanded="false"
+      aria-controls="nav-panel"
+    >
       <span></span><span></span>
     </button>
   </div>
@@ -109,7 +147,7 @@ const theme = side === "academia" ? "light" : "dark";
   <div class="nav-panel" id="nav-panel" data-nav-panel hidden>
     <span class="nav-panel-rule" aria-hidden="true"></span>
 
-    <nav class="nav-panel-links" aria-label="Secciones">
+    <nav class="nav-panel-links" aria-label={t.sections}>
       {
         links.map((l, i) => (
           <a href={l.href} data-nav-link data-panel-item>
@@ -587,7 +625,7 @@ const theme = side === "academia" ? "light" : "dark";
 
       nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+      toggle.setAttribute("aria-label", (open ? toggle.dataset.tClose : toggle.dataset.tOpen) ?? "");
       // El fondo no debe scrollear detrás del panel abierto.
       document.documentElement.style.overflow = open ? "hidden" : "";
 

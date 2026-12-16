@@ -2,9 +2,16 @@
 import Layout from "../layouts/Layout.astro";
 import LandingDiagonal from "../components/shared/LandingDiagonal.astro";
 import LoadingScreen from "../components/shared/LoadingScreen.astro";
+import { getLang } from "../i18n";
+import { organizationLd } from "../data/business";
+
+const title =
+  getLang(Astro) === "en"
+    ? "Felinas — Choose your side: dance academy or live shows"
+    : "Felinas — Elige tu lado: academia de danza o shows en vivo";
 ---
 
-<Layout title="Felinas — Elige tu lado: academia de danza o shows en vivo">
+<Layout title={title} jsonLd={organizationLd(getLang(Astro))}>
   <LoadingScreen />
   <LandingDiagonal />
 </Layout>

@@ -57,6 +57,12 @@ export async function createNote(input: NewNoteInput): Promise<ProgressNote> {
   )
 }
 
+/** Fechas de las notas que escribió esta persona (para sus metas y la insignia Mentora). */
+export async function listMyNoteDates(authorId: string): Promise<string[]> {
+  const rows = unwrap(await supabase.from('progress_notes').select('created_at').eq('author_id', authorId))
+  return rows.map((row) => row.created_at)
+}
+
 const STUDENT_BOOKINGS_SELECT = 'student_id, session:class_sessions!inner ( starts_at, teacher_id, status )' as const
 
 /** Reservas confirmadas de sesiones de este profe desde `fromIso`. */

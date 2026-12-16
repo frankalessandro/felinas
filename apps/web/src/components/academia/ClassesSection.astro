@@ -11,9 +11,124 @@ import angelicaProfe from "../../assets/academia/clase-hip-hop.webp";
 import evelsProfe from "../../assets/academia/clase-breaking.webp";
 import andreaProfe from "../../assets/academia/profe-andrea.webp";
 
-const WHATSAPP_NUMBER = "573203426558";
-const classBookingUrl = (title: string) =>
-  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`¡Hola! Quiero agendar la clase de ${title} en Felinas`)}`;
+import { getLang } from "../../i18n";
+import { whatsappURL } from "../../scripts/whatsapp";
+
+const lang = getLang(Astro);
+
+const es = {
+  eyebrow: "Nuestros estilos",
+  lead: "NUESTRAS",
+  accent: "CLASES",
+  intro: "Cinco formas de moverte. Toca cualquier tarjeta para ver la clase en video.",
+  personalLink: "También tenemos clases personalizadas de Twerk desde cero",
+  group: "Grupal",
+  book: "Reserva tu cupo",
+  watch: "Ver videos",
+  watchOf: "Ver los videos de",
+  goTo: "Ir a",
+  rail: "Clases",
+  bookMessage: (title: string) => `¡Hola! Quiero agendar la clase de ${title} en Felinas`,
+  classes: [
+    {
+      title: "Twerk Recreativo",
+      description: "Una clase grupal para todos los niveles, pensada para venir a disfrutar, soltar el cuerpo y divertirte sin una formación estructurada.",
+      level: "Todos los niveles",
+      role: "Instructora de Twerk Recreativo",
+    },
+    {
+      title: "Urbano",
+      description: "En estas clases descubre tu identidad, desarrolla tu estilo y prueba nuevas formas de expresarte a través de una de las danzas urbanas más influyentes del mundo.",
+      level: "Sin experiencia",
+      role: "Instructora de Urbano",
+    },
+    {
+      title: "Breaking",
+      description: "En estas clases desafía tus límites, fortalece tu cuerpo y explora el movimiento desde la creatividad, la disciplina y la cultura urbana.",
+      level: "Sin experiencia",
+      role: "Instructor de Breaking",
+    },
+    {
+      title: "Flex, Yoga y Gimnasia",
+      description: "En estas clases desarrolla fuerza, flexibilidad, movilidad y conciencia corporal a través de prácticas que complementan tu formación en danza, mejorando el control del movimiento, el equilibrio y el bienestar físico.",
+      level: "Sin experiencia",
+      role: "Instructora de Flex, Yoga y Gimnasia",
+    },
+    {
+      title: "Twerk Avanzado",
+      description: "En estas clases encontrarás enfoque en técnica, exploración, musicalidad, acrobacias, control corporal y freestyle. Ideal para llevar tu experiencia a otro nivel.",
+      level: "Con experiencia",
+      role: "Instructora de Twerk Avanzado",
+    },
+  ],
+  personal: {
+    badge: "Clases 1 a 1 · Desde cero",
+    title: "PERSONALIZADO",
+    body: "¿Prefieres aprender a tu ritmo? Una clase hecha a tu medida: sin grupo, sin presión y con un plan que se adapta a tu cuerpo, tus objetivos y tu horario.",
+    cta: "Quiero mi clase personalizada",
+    youAnd: "Tú y tu",
+    instructor: "instructora",
+    perks: ["Empiezas desde cero, sin experiencia", "Atención 100% enfocada en ti", "Horario y ritmo a tu medida"],
+  },
+};
+const en: typeof es = {
+  eyebrow: "Our styles",
+  lead: "OUR",
+  accent: "CLASSES",
+  intro: "Five ways to move. Tap any card to watch the class on video.",
+  personalLink: "We also offer private Twerk lessons from scratch",
+  group: "Group",
+  book: "Book your spot",
+  watch: "Watch videos",
+  watchOf: "Watch the videos of",
+  goTo: "Go to",
+  rail: "Classes",
+  bookMessage: (title: string) => `Hi! I'd like to book the ${title} class at Felinas`,
+  classes: [
+    {
+      title: "Recreational Twerk",
+      description: "A group class for all levels, made for coming to have fun, loosen up and enjoy yourself without structured training.",
+      level: "All levels",
+      role: "Recreational Twerk instructor",
+    },
+    {
+      title: "Urban",
+      description: "In these classes you'll discover your identity, develop your style and try new ways of expressing yourself through one of the most influential urban dances in the world.",
+      level: "No experience needed",
+      role: "Urban instructor",
+    },
+    {
+      title: "Breaking",
+      description: "In these classes you'll push your limits, strengthen your body and explore movement through creativity, discipline and urban culture.",
+      level: "No experience needed",
+      role: "Breaking instructor",
+    },
+    {
+      title: "Flex, Yoga & Gymnastics",
+      description: "In these classes you'll build strength, flexibility, mobility and body awareness through practices that complement your dance training, improving movement control, balance and physical well-being.",
+      level: "No experience needed",
+      role: "Flex, Yoga & Gymnastics instructor",
+    },
+    {
+      title: "Advanced Twerk",
+      description: "These classes focus on technique, exploration, musicality, acrobatics, body control and freestyle. Ideal for taking your experience to the next level.",
+      level: "Experienced",
+      role: "Advanced Twerk instructor",
+    },
+  ],
+  personal: {
+    badge: "1-on-1 classes · From scratch",
+    title: "PRIVATE",
+    body: "Prefer to learn at your own pace? A class made just for you: no group, no pressure, and a plan that adapts to your body, your goals and your schedule.",
+    cta: "I want my private class",
+    youAnd: "You and your",
+    instructor: "instructor",
+    perks: ["Start from scratch, no experience needed", "100% focused attention on you", "Schedule and pace that fit you"],
+  },
+};
+const t = lang === "en" ? en : es;
+const classBookingUrl = (title: string) => whatsappURL(t.bookMessage(title));
+const k = t.classes;
 
 /** Video de la clase: archivo en public/videos/<file>.mp4 (ver scripts/encode-clases.sh). */
 type Clip = {
@@ -47,58 +162,58 @@ type ClassInfo = {
 
 const classes: ClassInfo[] = [
   {
-    title: "Twerk Recreativo",
-    description: "Una clase grupal para todos los niveles, pensada para venir a disfrutar, soltar el cuerpo y divertirte sin una formación estructurada.",
-    level: "Todos los niveles",
+    title: k[0].title,
+    description: k[0].description,
+    level: k[0].level,
     videos: [{ file: "clase-twerk-recreativo-1" }, { file: "clase-twerk-recreativo-2", landscape: true }],
     portada: cardTwerkRecreativo,
     // Foto horizontal: a "cover" en una tarjeta 9:16 se ampliaba ~2.7x y se pixelaba; entera se ve nítida.
     fit: "contain",
     tone: { from: "#ff006a", to: "#b5179e" },
-    teacher: { name: "Mae", role: "Instructora de Twerk Recreativo", social: "https://www.instagram.com/mae.aleja", photo: maeProfe },
+    teacher: { name: "Mae", role: k[0].role, social: "https://www.instagram.com/mae.aleja", photo: maeProfe },
   },
   {
-    title: "Urbano",
+    title: k[1].title,
     styles: ["Popping", "House", "Hip Hop"],
-    description: "En estas clases descubre tu identidad, desarrolla tu estilo y prueba nuevas formas de expresarte a través de una de las danzas urbanas más influyentes del mundo.",
-    level: "Sin experiencia",
+    description: k[1].description,
+    level: k[1].level,
     videos: [{ file: "clase-urbano-hiphop", label: "Hip Hop" }, { file: "clase-urbano-house", label: "House" }],
     portada: cardUrbano,
     fit: "contain",
     tone: { from: "#e0127f", to: "#7b2cbf" },
-    teacher: { name: "Angélica", role: "Instructora de Urbano", social: "https://www.instagram.com/angee.ortizg", photo: angelicaProfe },
+    teacher: { name: "Angélica", role: k[1].role, social: "https://www.instagram.com/angee.ortizg", photo: angelicaProfe },
   },
   {
-    title: "Breaking",
-    description: "En estas clases desafía tus límites, fortalece tu cuerpo y explora el movimiento desde la creatividad, la disciplina y la cultura urbana.",
-    level: "Sin experiencia",
+    title: k[2].title,
+    description: k[2].description,
+    level: k[2].level,
     videos: [{ file: "clase-breaking-1" }, { file: "clase-breaking-2" }],
     portada: cardBreaking,
     fit: "cover",
     pos: "55% 50%",
     tone: { from: "#c2188f", to: "#4a1d96" },
-    teacher: { name: "Jahn Evels", role: "Instructor de Breaking", social: "https://www.instagram.com/bboyevelss", photo: evelsProfe },
+    teacher: { name: "Jahn Evels", role: k[2].role, social: "https://www.instagram.com/bboyevelss", photo: evelsProfe },
   },
   {
-    title: "Flex, Yoga y Gimnasia",
-    description: "En estas clases desarrolla fuerza, flexibilidad, movilidad y conciencia corporal a través de prácticas que complementan tu formación en danza, mejorando el control del movimiento, el equilibrio y el bienestar físico.",
-    level: "Sin experiencia",
+    title: k[3].title,
+    description: k[3].description,
+    level: k[3].level,
     videos: [{ file: "clase-flex-1" }, { file: "clase-flex-2" }],
     portada: cardFlex,
     fit: "contain",
     tone: { from: "#d946ef", to: "#7c3aed" },
-    teacher: { name: "Andrea Altamirano", role: "Instructora de Flex, Yoga y Gimnasia", social: "https://www.instagram.com/andrealtamirano_", photo: andreaProfe },
+    teacher: { name: "Andrea Altamirano", role: k[3].role, social: "https://www.instagram.com/andrealtamirano_", photo: andreaProfe },
   },
   {
-    title: "Twerk Avanzado",
-    description: "En estas clases encontrarás enfoque en técnica, exploración, musicalidad, acrobacias, control corporal y freestyle. Ideal para llevar tu experiencia a otro nivel.",
-    level: "Con experiencia",
+    title: k[4].title,
+    description: k[4].description,
+    level: k[4].level,
     videos: [{ file: "clase-twerk-avanzado-1" }, { file: "clase-twerk-avanzado-2" }],
     portada: cardTwerkAvanzado,
     fit: "cover",
     pos: "50% 35%",
     tone: { from: "#ff006a", to: "#6d1b9e" },
-    teacher: { name: "Mae", role: "Instructora de Twerk Avanzado", social: "https://www.instagram.com/mae.aleja", photo: maeProfe },
+    teacher: { name: "Mae", role: k[4].role, social: "https://www.instagram.com/mae.aleja", photo: maeProfe },
   },
 ];
 
@@ -125,15 +240,15 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
   <div class="container px-4 relative z-10">
     <div class="mb-12 md:mb-16">
       <h2 class="text-foreground">
-        <span class="title-eyebrow">Nuestros estilos</span>
-        <span class="title-main">NUESTRAS <span class="title-accent">CLASES</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main">{t.lead} <span class="title-accent">{t.accent}</span></span>
       </h2>
       <p class="mt-4 max-w-xl text-muted-foreground text-base md:text-lg font-light leading-relaxed">
-        Cinco formas de moverte. Toca cualquier tarjeta para ver la clase en video.
+        {t.intro}
       </p>
       <a href="#twerk-personalizado" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-foreground/70 hover:text-primary transition-colors">
         <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
-        También tenemos clases personalizadas de Twerk desde cero
+        {t.personalLink}
         <span aria-hidden="true">↓</span>
       </a>
     </div>
@@ -158,7 +273,7 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
                 <div class="flip-inner">
                   <!-- La tarjeta abre el lightbox compartido (scripts/reels.ts) con los videos de la clase.
                        Los demás videos no tienen tarjeta propia: entran a la lista como elementos ocultos. -->
-                  <button type="button" data-class-card={i} data-reel-hero data-reel-group={`clase-${i}`} data-reel-loop="false" data-src={`/videos/${c.videos[0].file}.mp4`} data-caption={clipCaption(c, 0)} data-orientation={c.videos[0].landscape ? "landscape" : undefined} aria-label={`Ver los videos de ${c.title}`} class="flip-face flip-front group text-left cursor-pointer bg-[#f3eef2] shadow-2xl shadow-black/20 ring-1 ring-black/5">
+                  <button type="button" data-class-card={i} data-reel-hero data-reel-group={`clase-${i}`} data-reel-loop="false" data-src={`/videos/${c.videos[0].file}.mp4`} data-caption={clipCaption(c, 0)} data-orientation={c.videos[0].landscape ? "landscape" : undefined} aria-label={`${t.watchOf} ${c.title}`} class="flip-face flip-front group text-left cursor-pointer bg-[#f3eef2] shadow-2xl shadow-black/20 ring-1 ring-black/5">
                     {c.fit === "cover" ? (
                       <Image
                         src={c.portada}
@@ -211,7 +326,7 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
             <!-- Texto -->
             <div data-stage-text class:list={["md:col-span-7 flex flex-col", isEven ? "md:order-1 md:items-end md:text-right" : "md:items-start"]}>
               <div class:list={["flex flex-wrap items-center gap-2 mb-4", isEven && "md:justify-end"]}>
-                <span class="rounded-full border border-primary/25 bg-white/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-foreground/70">Grupal</span>
+                <span class="rounded-full border border-primary/25 bg-white/70 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-foreground/70">{t.group}</span>
                 <span class="class-level inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white">
                   <span class="h-1.5 w-1.5 rounded-full bg-white"></span>{c.level}
                 </span>
@@ -241,12 +356,12 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
                   rel="noopener noreferrer"
                   class="btn-felina"
                 >
-                  Reserva tu cupo
+                  {t.book}
                   <svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </a>
                 {c.videos.length > 0 && (
                   <button type="button" data-open-class={i} class="text-sm font-semibold text-foreground/70 hover:text-primary transition-colors underline underline-offset-4 decoration-primary/40">
-                    Ver videos
+                    {t.watch}
                   </button>
                 )}
               </div>
@@ -257,10 +372,10 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
       })}
 
       <!-- Riel de progreso: solo en modo anclado. Puntos sin numeración; el nombre aparece al pasar el mouse. -->
-      <ol class="stage-rail" aria-label="Clases">
+      <ol class="stage-rail" aria-label={t.rail}>
         {classes.map((c, i) => (
           <li>
-            <button type="button" data-stage-dot={i} aria-label={`Ir a ${c.title}`} class="stage-dot group">
+            <button type="button" data-stage-dot={i} aria-label={`${t.goTo} ${c.title}`} class="stage-dot group">
               <span class="stage-dot-label">{c.title}</span>
               <span class="stage-dot-mark"></span>
             </button>
@@ -279,20 +394,20 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
         <div class="relative z-10 grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
           <!-- Mensaje: etiqueta → título → texto → acción -->
           <div class="lg:col-span-7 min-w-0" style="container-type: inline-size;">
-            <p class="inline-block border border-primary/30 text-primary text-xs font-bold tracking-widest uppercase px-4 py-1 rounded-full mb-6 bg-background/60">Clases 1 a 1 · Desde cero</p>
+            <p class="inline-block border border-primary/30 text-primary text-xs font-bold tracking-widest uppercase px-4 py-1 rounded-full mb-6 bg-background/60">{t.personal.badge}</p>
             <h3 class="text-foreground">
               <span class="title-eyebrow text-primary">Twerk</span>
-              <span class="title-main" style="font-size: clamp(1.4rem, 9cqw, 6rem);">PERSONALIZADO</span>
+              <span class="title-main" style="font-size: clamp(1.4rem, 9cqw, 6rem);">{t.personal.title}</span>
             </h3>
             <p class="mt-6 text-muted-foreground text-lg md:text-xl leading-relaxed font-light max-w-xl">
-              ¿Prefieres aprender a tu ritmo? Una clase hecha a tu medida: sin grupo, sin presión y con un plan que se adapta a tu cuerpo, tus objetivos y tu horario.
+              {t.personal.body}
             </p>
             <a
               href="#membresias"
               data-open-plan-tab="personalizado"
               class="btn-felina mt-8"
             >
-              Quiero mi clase personalizada
+              {t.personal.cta}
               <svg class="btn-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
             </a>
           </div>
@@ -302,10 +417,10 @@ const toneStyle = (t: ClassInfo["tone"]) => `--g1:${t.from};--g2:${t.to}`;
             <div class="rounded-3xl bg-white border border-border shadow-lg shadow-black/5 p-6 md:p-8">
               <div class="flex items-end gap-4 pb-6 mb-6 border-b border-border">
                 <span class="title-accent font-display font-black leading-[0.8] tracking-tighter" style="font-size: clamp(4rem, 9vw, 6.5rem);">1:1</span>
-                <span class="pb-1 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground leading-snug">Tú y tu<br />instructora</span>
+                <span class="pb-1 text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground leading-snug">{t.personal.youAnd}<br />{t.personal.instructor}</span>
               </div>
               <ul class="flex flex-col gap-4">
-                {["Empiezas desde cero, sin experiencia", "Atención 100% enfocada en ti", "Horario y ritmo a tu medida"].map((item) => (
+                {t.personal.perks.map((item) => (
                   <li class="flex items-center gap-4 text-foreground font-medium">
                     <span class="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0">
                       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-white" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>

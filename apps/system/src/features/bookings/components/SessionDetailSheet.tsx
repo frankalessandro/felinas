@@ -44,6 +44,7 @@ export function SessionDetailSheet({ session, eligibility, pending, onClose, onB
       open={session !== null}
       onOpenChange={(open) => !open && onClose()}
       title={title}
+      variant="side"
       description={session ? `${formatters.fullDate(session.starts_at)} · ${formatters.timeRange(session.starts_at, session.ends_at)}` : undefined}
       footer={
         eligibility && (

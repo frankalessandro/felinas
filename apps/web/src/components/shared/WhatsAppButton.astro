@@ -1,5 +1,12 @@
 ---
-const WHATSAPP_URL = "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20información%20sobre%20las%20clases%20de%20Felinas";
+import { getLang } from "../../i18n";
+import { whatsappURL } from "../../scripts/whatsapp";
+
+const en = getLang(Astro) === "en";
+const WHATSAPP_URL = whatsappURL(
+  en ? "Hi! I'd like information about Felinas classes" : "¡Hola! Quiero información sobre las clases de Felinas",
+);
+const label = en ? "Contact us on WhatsApp" : "Contáctanos por WhatsApp";
 ---
 
 <a
@@ -7,7 +14,7 @@ const WHATSAPP_URL = "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20inf
   target="_blank"
   rel="noopener noreferrer"
   class="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] hover:bg-[#20BD5A] text-white rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110"
-  aria-label="Contáctanos por WhatsApp"
+  aria-label={label}
 >
   <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>

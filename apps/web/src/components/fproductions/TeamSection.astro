@@ -4,12 +4,45 @@ import maeImg from "../../assets/fproductions/mae.webp";
 import isaImg from "../../assets/fproductions/isa.webp";
 import sharyImg from "../../assets/fproductions/shary.webp";
 import angieImg from "../../assets/fproductions/angie.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  kicker: "Quiénes hacen posible cada experiencia",
+  lead: "NUESTRO",
+  accent: "EQUIPO",
+  body: "Detrás de cada proyecto hay personas apasionadas por lo que hacen. Cada integrante aporta su talento, personalidad y compromiso para crear experiencias auténticas y memorables.",
+  hintHover: "Pasa el cursor",
+  hintTap: "Toca",
+  hintTail: "para conocerlas",
+  groupLabel: "Integrantes del equipo",
+  prev: "Integrante anterior",
+  next: "Integrante siguiente",
+  director: "Directora",
+  member: "Integrante",
+  traits: ["La alegre del equipo", "La apasionada del equipo", "La auténtica del equipo", "La soñadora del equipo"],
+};
+const en: typeof es = {
+  kicker: "The people behind every experience",
+  lead: "OUR",
+  accent: "TEAM",
+  body: "Behind every project are people who are passionate about what they do. Each member brings her talent, personality and commitment to create authentic, memorable experiences.",
+  hintHover: "Hover",
+  hintTap: "Tap",
+  hintTail: "to meet them",
+  groupLabel: "Team members",
+  prev: "Previous member",
+  next: "Next member",
+  director: "Director",
+  member: "Member",
+  traits: ["The joyful one", "The passionate one", "The authentic one", "The dreamer"],
+};
+const t = getLang(Astro) === "en" ? en : es;
 
 const team = [
-  { name: "Mae", role: "Directora", trait: "La alegre del equipo", img: maeImg },
-  { name: "Angie", role: "Integrante", trait: "La apasionada del equipo", img: angieImg },
-  { name: "Isa", role: "Integrante", trait: "La auténtica del equipo", img: isaImg },
-  { name: "Shary", role: "Integrante", trait: "La soñadora del equipo", img: sharyImg, focusCenter: true },
+  { name: "Mae", lead: true, role: t.director, trait: t.traits[0], img: maeImg },
+  { name: "Angie", role: t.member, trait: t.traits[1], img: angieImg },
+  { name: "Isa", role: t.member, trait: t.traits[2], img: isaImg },
+  { name: "Shary", role: t.member, trait: t.traits[3], img: sharyImg, focusCenter: true },
 ];
 const total = String(team.length).padStart(2, "0");
 ---
@@ -22,19 +55,18 @@ const total = String(team.length).padStart(2, "0");
     <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6">
       <div>
         <p class="font-display font-semibold text-[#ff006a] text-xs tracking-[0.35em] uppercase mb-5 flex items-center gap-3">
-          <span class="w-10 h-px bg-[#ff006a]"></span> Quiénes hacen posible cada experiencia
+          <span class="w-10 h-px bg-[#ff006a]"></span> {t.kicker}
         </p>
         <h2 class="text-white">
-          <span class="title-main">NUESTRO <span class="title-accent">EQUIPO</span></span>
+          <span class="title-main">{t.lead} <span class="title-accent">{t.accent}</span></span>
         </h2>
       </div>
       <div class="max-w-sm">
         <p class="text-white/60 text-sm md:text-base leading-relaxed">
-          Detrás de cada proyecto hay personas apasionadas por lo que hacen. Cada integrante aporta su
-          talento, personalidad y compromiso para crear experiencias auténticas y memorables.
+          {t.body}
         </p>
         <p class="mt-4 text-[10px] font-semibold uppercase tracking-[0.3em] text-white/40">
-          <span class="hidden md:inline">Pasa el cursor</span><span class="md:hidden">Toca</span> para conocerlas
+          <span class="hidden md:inline">{t.hintHover}</span><span class="md:hidden">{t.hintTap}</span> {t.hintTail}
         </p>
       </div>
     </div>
@@ -43,7 +75,7 @@ const total = String(team.length).padStart(2, "0");
   <div class="container px-4 md:px-8 relative z-10 pb-24 md:pb-36">
     <!-- Tiras de camerino (ver src/scripts/team.ts). Sin JS se ve como fila/columna de
          franjas iguales; con JS pasan a absolutas y se abren de a una. -->
-    <div data-strips data-reveal role="group" aria-label="Integrantes del equipo" class="strips">
+    <div data-strips data-reveal role="group" aria-label={t.groupLabel} class="strips">
       {team.map((member, i) => {
         const index = String(i + 1).padStart(2, "0");
         return (
@@ -78,7 +110,7 @@ const total = String(team.length).padStart(2, "0");
                 {member.name}
               </span>
               <span class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-xs md:text-sm">
-                <span class={`uppercase tracking-[0.3em] font-semibold ${member.role === "Directora" ? "bg-[#ff006a] text-white px-2 py-0.5" : "text-[#ff006a]"}`}>
+                <span class={`uppercase tracking-[0.3em] font-semibold ${member.lead ? "bg-[#ff006a] text-white px-2 py-0.5" : "text-[#ff006a]"}`}>
                   {member.role}
                 </span>
                 <span class="text-white/60 italic">{member.trait}</span>
@@ -100,10 +132,10 @@ const total = String(team.length).padStart(2, "0");
         </span>
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" data-strips-prev aria-label="Integrante anterior" class="strips-arrow">
+        <button type="button" data-strips-prev aria-label={t.prev} class="strips-arrow">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
-        <button type="button" data-strips-next aria-label="Integrante siguiente" class="strips-arrow">
+        <button type="button" data-strips-next aria-label={t.next} class="strips-arrow">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>
       </div>

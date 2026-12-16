@@ -55,13 +55,3 @@ language sql stable security definer set search_path = ''
 as $$ select id from auth.users where lower(email) = lower(p_email) $$;
 grant execute on function public.dev_user_id(text) to anon, authenticated;
 
--- Alimenta el selector de usuario de prueba de la app (solo modo local).
-create function public.dev_users() returns table (email text, full_name text, role public.user_role, status public.profile_status)
-language sql stable security definer set search_path = ''
-as $$
-  select p.email, p.full_name, p.role, p.status
-  from public.profiles p
-  join auth.users u on u.id = p.id
-  order by p.role, p.full_name
-$$;
-grant execute on function public.dev_users() to anon, authenticated;

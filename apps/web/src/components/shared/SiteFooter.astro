@@ -4,6 +4,9 @@
  * En vez de cuatro columnas de links, la pieza principal es el puente al otro lado
  * de la marca: es la misma decisión que plantea la landing, repetida al final del scroll.
  */
+import { getLang, localizePath } from "../../i18n";
+import { whatsappURL } from "../../scripts/whatsapp";
+
 type Side = "academia" | "show";
 
 interface Props {
@@ -11,25 +14,70 @@ interface Props {
 }
 
 const { side } = Astro.props;
+const lang = getLang(Astro);
+
+const es = {
+  academia: {
+    claim: "Empoderamiento femenino a través de la danza. Twerk, hip hop, breaking y más.",
+    links: ["Clases", "Membresías", "Comunidad"],
+    message: "¡Hola! Quiero información sobre Felinas",
+    crossNote: "Shows en vivo, videos musicales y activaciones de marca.",
+  },
+  show: {
+    claim: "El grupo de shows en vivo de Felinas. Energía, baile y producción para tu evento.",
+    links: ["Servicios", "Galería", "Proceso"],
+    message: "¡Hola! Quiero información sobre Felinas F Productions",
+    crossNote: "Clases de twerk, hip hop, breaking y flex en comunidad.",
+  },
+  crossKicker: "El otro lado",
+  crossAcademia: "ACADEMIA",
+  enter: "Entrar →",
+  sections: "Secciones",
+  explore: "Explora",
+  follow: "Síguenos",
+  write: "Escríbenos",
+  whatsappNote: "Respondemos por WhatsApp",
+  rights: "Todos los derechos reservados",
+};
+const en: typeof es = {
+  academia: {
+    claim: "Female empowerment through dance. Twerk, hip hop, breaking and more.",
+    links: ["Classes", "Memberships", "Community"],
+    message: "Hi! I'd like information about Felinas",
+    crossNote: "Live shows, music videos and brand activations.",
+  },
+  show: {
+    claim: "Felinas' live show crew. Energy, dance and production for your event.",
+    links: ["Services", "Gallery", "Process"],
+    message: "Hi! I'd like information about Felinas F Productions",
+    crossNote: "Twerk, hip hop, breaking and flex classes, as a community.",
+  },
+  crossKicker: "The other side",
+  crossAcademia: "ACADEMY",
+  enter: "Enter →",
+  sections: "Sections",
+  explore: "Explore",
+  follow: "Follow us",
+  write: "Message us",
+  whatsappNote: "We reply on WhatsApp",
+  rights: "All rights reserved",
+};
+const t = lang === "en" ? en : es;
 
 const CONFIG = {
   academia: {
     wordmark: "FELINAS",
     accent: "#E8115B",
-    claim: "Empoderamiento femenino a través de la danza. Twerk, hip hop, breaking y más.",
-    links: [
-      { label: "Clases", href: "#clases" },
-      { label: "Membresías", href: "#membresias" },
-      { label: "Comunidad", href: "#comunidad" },
-    ],
-    whatsapp: "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20información%20sobre%20Felinas",
-    phone: "+57 302 342 6558",
+    claim: t.academia.claim,
+    links: ["#clases", "#membresias", "#comunidad"].map((href, i) => ({ label: t.academia.links[i], href })),
+    whatsapp: whatsappURL(t.academia.message),
+    phone: "+57 320 342 6558",
     gradient: "linear-gradient(115deg, #FF4D86 0%, #E8115B 48%, #A50E48 100%)",
     cross: {
-      kicker: "El otro lado",
+      kicker: t.crossKicker,
       title: "F PRODUCTIONS",
-      note: "Shows en vivo, videos musicales y activaciones de marca.",
-      href: "/show",
+      note: t.academia.crossNote,
+      href: localizePath(lang, "/show"),
     },
   },
   show: {
@@ -37,21 +85,16 @@ const CONFIG = {
     // Mismo criterio que SiteNav: el violeta no pertenecía a la paleta de la
     // página. El acento de F Productions es el magenta de marca.
     accent: "#FF006A",
-    claim: "El grupo de shows en vivo de Felinas. Energía, baile y producción para tu evento.",
-    links: [
-      { label: "Servicios", href: "#servicios" },
-      { label: "Galería", href: "#galeria" },
-      { label: "Proceso", href: "#proceso" },
-    ],
-    whatsapp:
-      "https://wa.me/573203426558?text=%C2%A1Hola!%20Quiero%20información%20sobre%20Felinas%20F%20Productions",
-    phone: "+57 302 342 6558",
+    claim: t.show.claim,
+    links: ["#servicios", "#galeria", "#proceso"].map((href, i) => ({ label: t.show.links[i], href })),
+    whatsapp: whatsappURL(t.show.message),
+    phone: "+57 320 342 6558",
     gradient: "linear-gradient(115deg, #FFEAF2 0%, #FF6FA5 42%, #C2004F 100%)",
     cross: {
-      kicker: "El otro lado",
-      title: "ACADEMIA",
-      note: "Clases de twerk, hip hop, breaking y flex en comunidad.",
-      href: "/academia",
+      kicker: t.crossKicker,
+      title: t.crossAcademia,
+      note: t.show.crossNote,
+      href: localizePath(lang, "/academia"),
     },
   },
 } as const;
@@ -75,7 +118,7 @@ const year = new Date().getFullYear();
       <span class="ft-cross-kicker">{cross.kicker}</span>
       <span class="ft-cross-title">{cross.title}</span>
       <span class="ft-cross-note">{cross.note}</span>
-      <span class="ft-cross-go" aria-hidden="true">Entrar →</span>
+      <span class="ft-cross-go" aria-hidden="true">{t.enter}</span>
     </a>
 
     <div class="ft-cols">
@@ -92,15 +135,15 @@ const year = new Date().getFullYear();
       <!-- Los tres bloques de enlaces forman un grupo: se centran juntos respecto a la columna de marca,
            así sus encabezados quedan alineados entre sí. -->
       <div class="ft-links">
-      <nav class="ft-col" aria-label="Secciones">
-        <h2>Explora</h2>
+      <nav class="ft-col" aria-label={t.sections}>
+        <h2>{t.explore}</h2>
         <ul>
           {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
         </ul>
       </nav>
 
       <div class="ft-col">
-        <h2>Síguenos</h2>
+        <h2>{t.follow}</h2>
         <ul>
           {
             SOCIAL.map((s) => (
@@ -115,15 +158,15 @@ const year = new Date().getFullYear();
       </div>
 
       <div class="ft-col">
-        <h2>Escríbenos</h2>
+        <h2>{t.write}</h2>
         <a class="ft-phone" href={whatsapp} target="_blank" rel="noopener noreferrer">{phone}</a>
-        <p class="ft-col-note">Respondemos por WhatsApp</p>
+        <p class="ft-col-note">{t.whatsappNote}</p>
       </div>
       </div>
     </div>
 
     <div class="ft-bottom">
-      <span>© {year} Felinas — Todos los derechos reservados</span>
+      <span>© {year} Felinas — {t.rights}</span>
       <a href="https://alessandro-web.vercel.app/" target="_blank" rel="noopener noreferrer">@frankalessandro</a>
     </div>
   </div>

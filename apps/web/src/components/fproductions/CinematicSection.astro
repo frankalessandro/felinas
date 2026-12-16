@@ -2,6 +2,33 @@
 import { Image } from "astro:assets";
 import posterClip5830 from "../../assets/fproductions/posters/clip-5830.webp";
 import posterClip5844 from "../../assets/fproductions/posters/clip-5844.webp";
+import { getLang } from "../../i18n";
+
+const es = {
+  eyebrow: "Cuando el show",
+  accent: "SE VUELVE CINE",
+  bodyLead: "Dos producciones audiovisuales completas —dirección, cámara y edición al nivel de un videoclip real.",
+  sound: "Con sonido",
+  bodyTail: ", a pantalla completa.",
+  play: "Reproducir con sonido",
+  pieces: [
+    { alt: "Grabación del videoclip de F Productions", eyebrow: "Producción 01" },
+    { alt: "Producción audiovisual completa de F Productions", eyebrow: "Producción 02" },
+  ],
+};
+const en: typeof es = {
+  eyebrow: "When the show",
+  accent: "BECOMES CINEMA",
+  bodyLead: "Two complete audiovisual productions — direction, camera and editing at the level of a real music video.",
+  sound: "With sound",
+  bodyTail: ", full screen.",
+  play: "Play with sound",
+  pieces: [
+    { alt: "F Productions music video shoot", eyebrow: "Production 01" },
+    { alt: "Complete F Productions audiovisual production", eyebrow: "Production 02" },
+  ],
+};
+const t = getLang(Astro) === "en" ? en : es;
 
 type Piece = {
   file: string;
@@ -19,8 +46,9 @@ type Piece = {
  * compartido en scripts/reels.ts), solo que con la carta en su formato nativo.
  */
 const PIECES: Piece[] = [
-  { file: "clip-5830", poster: posterClip5830, alt: "Grabación del videoclip de F Productions", eyebrow: "Producción 01", title: "El instinto Felino" },
-  { file: "clip-5844", poster: posterClip5844, alt: "Producción audiovisual completa de F Productions", eyebrow: "Producción 02", title: "Pies Descalzos, Cuerpos Libres" },
+  // Los títulos son nombres de obra: no se traducen.
+  { file: "clip-5830", poster: posterClip5830, ...t.pieces[0], title: "El instinto Felino" },
+  { file: "clip-5844", poster: posterClip5844, ...t.pieces[1], title: "Pies Descalzos, Cuerpos Libres" },
 ];
 ---
 
@@ -35,12 +63,11 @@ const PIECES: Piece[] = [
   <div class="container px-4 md:px-8 relative z-10">
     <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
       <h2 class="text-white">
-        <span class="title-eyebrow">Cuando el show</span>
-        <span class="title-main"><span class="title-accent">SE VUELVE CINE</span></span>
+        <span class="title-eyebrow">{t.eyebrow}</span>
+        <span class="title-main"><span class="title-accent">{t.accent}</span></span>
       </h2>
       <p class="text-white/60 max-w-sm text-sm md:text-base leading-relaxed">
-        Dos producciones audiovisuales completas —dirección, cámara y edición al nivel de un
-        videoclip real. <span class="text-white font-medium">Con sonido</span>, a pantalla completa.
+        {t.bodyLead} <span class="text-white font-medium">{t.sound}</span>{t.bodyTail}
       </p>
     </div>
 
@@ -67,7 +94,7 @@ const PIECES: Piece[] = [
             data-src={`/videos/${piece.file}.mp4`}
             data-caption={piece.title}
             data-orientation="landscape"
-            aria-label={`Reproducir con sonido: ${piece.title}`}
+            aria-label={`${t.play}: ${piece.title}`}
             class="absolute inset-0 z-30 grid place-items-center cursor-pointer"
           >
             <span class="grid place-items-center w-20 h-20 rounded-full border-2 border-white/50 bg-black/30 backdrop-blur-sm transition-all duration-500 group-hover:scale-110 group-hover:bg-[#ff006a] group-hover:border-[#ff006a]">
@@ -82,7 +109,7 @@ const PIECES: Piece[] = [
               <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
               <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
             </svg>
-            <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">Con sonido</span>
+            <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-white">{t.sound}</span>
           </span>
 
           <div class="absolute bottom-6 left-6 md:bottom-8 md:left-8 z-30 pointer-events-none">

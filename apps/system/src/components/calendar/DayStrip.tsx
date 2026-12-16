@@ -20,7 +20,7 @@ export function DayStrip({ weekStart, events, highlights = NO_HIGHLIGHTS, select
   const highlightsByDay = groupHighlightsByDay(highlights, days)
 
   return (
-    <div role="group" aria-label="Días de la semana" className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 py-1">
+    <div role="group" aria-label="Días de la semana" className="grid grid-cols-7 gap-1 py-1">
       {days.map((day) => {
         const dayEvents = byDay.get(toDateKey(day)) ?? []
         const count = dayEvents.length
@@ -35,7 +35,7 @@ export function DayStrip({ weekStart, events, highlights = NO_HIGHLIGHTS, select
             aria-label={`${formatters.fullDate(day)}, ${count === 1 ? '1 clase' : `${count} clases`}${hasHighlight ? `, evento: ${dayHighlights.map((h) => h.title).join(', ')}` : ''}`}
             onClick={() => onSelect(day)}
             className={cn(
-              'flex min-h-[4.5rem] min-w-12 flex-1 flex-col items-center justify-center gap-1 rounded-xl border transition-[transform,background-color,border-color] active:scale-[.97]',
+              'flex min-h-[4.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border transition-[transform,background-color,border-color] active:scale-[.97]',
               selected ? 'border-rosa bg-rosa text-white shadow-glow' : 'border-line bg-surface text-fg hover:border-line-strong',
             )}
           >

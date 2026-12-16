@@ -1,4 +1,29 @@
 ---
+import LangToggle from "./LangToggle.astro";
+import { getLang, localizePath } from "../../i18n";
+
+const lang = getLang(Astro);
+
+const es = {
+  academia: { word: "ACADEMIA", meta: "Twerk · Hip Hop · Breaking" },
+  show: { word: "F PRODUCTIONS", meta: "Shows en vivo · Contrataciones" },
+  enter: "Entrar",
+  enterArrow: "Entrar →",
+  tapAgain: "Toca de nuevo →",
+  hint: "Elige tu lado",
+  hintTouch: "Toca para elegir",
+};
+const en: typeof es = {
+  academia: { word: "ACADEMY", meta: "Twerk · Hip Hop · Breaking" },
+  show: { word: "F PRODUCTIONS", meta: "Live shows · Bookings" },
+  enter: "Enter",
+  enterArrow: "Enter →",
+  tapAgain: "Tap again →",
+  hint: "Choose your side",
+  hintTouch: "Tap to choose",
+};
+const t = lang === "en" ? en : es;
+
 interface Band {
   key: "academia" | "show";
   href: string;
@@ -11,17 +36,17 @@ interface Band {
 const bands: Band[] = [
   {
     key: "academia",
-    href: "/academia",
-    word: "ACADEMIA",
-    meta: "Twerk · Hip Hop · Breaking",
+    href: localizePath(lang, "/academia"),
+    word: t.academia.word,
+    meta: t.academia.meta,
     index: "01",
     color: "#E8115B",
   },
   {
     key: "show",
-    href: "/show",
-    word: "F PRODUCTIONS",
-    meta: "Shows en vivo · Contrataciones",
+    href: localizePath(lang, "/show"),
+    word: t.show.word,
+    meta: t.show.meta,
     index: "02",
     color: "#7C0475",
   },
@@ -31,7 +56,20 @@ const bands: Band[] = [
 const REPS = 4;
 ---
 
-<div id="dg-root" class="dg-root">
+<!-- Las cadenas que el script escribe en JS viven en data-t-*: así el cambio de idioma
+     sin recarga (langSwap.ts) también las actualiza. -->
+<div
+  id="dg-root"
+  class="dg-root"
+  data-t-enter={t.enter}
+  data-t-cta-idle={t.enterArrow}
+  data-t-cta-armed={t.tapAgain}
+  data-t-hint-touch={t.hintTouch}
+>
+  <div class="dg-lang">
+    <LangToggle />
+  </div>
+
   <div class="dg-grain" aria-hidden="true"></div>
 
   {
@@ -59,7 +97,7 @@ const REPS = 4;
         <span class="dg-tag" data-tag>
           <span class="dg-tag-index">{band.index}</span>
           <span class="dg-tag-meta">{band.meta}</span>
-          <span class="dg-tag-cta" data-cta>Entrar →</span>
+          <span class="dg-tag-cta" data-cta>{t.enterArrow}</span>
         </span>
       </a>
     ))
@@ -82,11 +120,11 @@ const REPS = 4;
     <span class="dg-fork dg-fork-down" data-fork aria-hidden="true"></span>
   </div>
 
-  <p class="dg-hint" data-hint>Elige tu lado</p>
+  <p class="dg-hint" data-hint>{t.hint}</p>
 
   <div class="dg-cursor" data-cursor aria-hidden="true">
     <span class="dg-cursor-dot"></span>
-    <span class="dg-cursor-label" data-cursor-label>Entrar</span>
+    <span class="dg-cursor-label" data-cursor-label>{t.enter}</span>
   </div>
 
   <div class="dg-wipe" data-wipe aria-hidden="true"></div>
@@ -100,6 +138,18 @@ const REPS = 4;
     background: #050505;
     isolation: isolate;
     user-select: none;
+  }
+
+  /* Selector de idioma: arriba a la derecha, por encima del grano y la viñeta. */
+  .dg-lang {
+    position: absolute;
+    top: 1.1rem;
+    right: clamp(1rem, 3vw, 2rem);
+    z-index: 7;
+    --ink-soft: rgba(255, 255, 255, 0.55);
+    --line: rgba(255, 255, 255, 0.22);
+    --accent: #e8115b;
+    --cta-gradient: linear-gradient(115deg, #e8115b 0%, #7c0475 100%);
   }
 
   /* Grano fino: rompe el negro plano sin cargar un asset. */
@@ -391,6 +441,7 @@ const REPS = 4;
 <script>
   import { gsap } from "../../scripts/gsap";
   import { LOADER_DONE } from "../../scripts/loader";
+  import { LANG_CHANGE } from "../../scripts/langSwap";
 
   type Key = "academia" | "show";
 
@@ -408,15 +459,15 @@ const REPS = 4;
       const cursorLabel = root.querySelector<HTMLElement>("[data-cursor-label]")!;
       const ctas = bands.map((b) => b.querySelector<HTMLElement>("[data-cta]")!);
 
-      const CTA_IDLE = "Entrar →";
-      const CTA_ARMED = "Toca de nuevo →";
+      // Se leen en el momento de usarlas: el cambio de idioma reescribe estos atributos.
+      const copy = (key: "enter" | "ctaIdle" | "ctaArmed" | "hintTouch") =>
+        root.dataset[`t${key[0].toUpperCase()}${key.slice(1)}`] ?? "";
 
       const parts = (band: HTMLElement) => ({
         track: band.querySelector<HTMLElement>("[data-track]")!,
         fill: band.querySelector<HTMLElement>("[data-band-fill]")!,
         tag: band.querySelector<HTMLElement>("[data-tag]")!,
         words: Array.from(band.querySelectorAll<HTMLElement>(".dg-word")),
-        word: (band.getAttribute("aria-label") ?? "").trim(),
         color: getComputedStyle(band).getPropertyValue("--band-color").trim(),
         // Direcciones opuestas: las bandas se cruzan visualmente.
         dir: (band.dataset.band as Key) === "academia" ? -1 : 1,
@@ -430,7 +481,16 @@ const REPS = 4;
       let navigating = false;
       let bandRotation = -8;
 
-      if (!canHover) hint.textContent = "Toca para elegir";
+      const paintTouchHint = () => {
+        if (!canHover) hint.textContent = copy("hintTouch");
+      };
+      paintTouchHint();
+      // El swap de idioma pone el texto de escritorio que trae el HTML; en táctil se vuelve a pisar.
+      const onLangChange = () => {
+        paintTouchHint();
+        if (armed !== null) ctas[armed].textContent = copy("ctaArmed");
+      };
+      window.addEventListener(LANG_CHANGE, onLangChange);
 
       // --- Timelines de activación (hover en desktop, primer toque en móvil) ---
       const D = reduce ? 0.001 : 0.45;
@@ -480,12 +540,12 @@ const REPS = 4;
         if (armed === next) return;
         if (armed !== null) {
           activate[armed].reverse();
-          ctas[armed].textContent = CTA_IDLE;
+          ctas[armed].textContent = copy("ctaIdle");
         }
         armed = next;
         if (next !== null) {
           activate[next].play();
-          ctas[next].textContent = CTA_ARMED;
+          ctas[next].textContent = copy("ctaArmed");
           // Se desarma solo para no dejar la landing en un estado a medias.
           armTimer = window.setTimeout(() => setArmed(null), 4000);
         }
@@ -514,7 +574,7 @@ const REPS = 4;
             activate[i].play();
             speedLoops(i);
             gsap.to(cursor, { autoAlpha: 1, duration: 0.25, ease: "power2.out" });
-            cursorLabel.textContent = `Entrar · ${meta[i].word}`;
+            cursorLabel.textContent = `${copy("enter")} · ${(band.getAttribute("aria-label") ?? "").trim()}`;
           };
           const leave = () => {
             activate[i].reverse();
@@ -641,6 +701,7 @@ const REPS = 4;
       });
 
       return () => {
+        window.removeEventListener(LANG_CHANGE, onLangChange);
         window.clearTimeout(armTimer);
         stopDemo();
         mm.revert();
