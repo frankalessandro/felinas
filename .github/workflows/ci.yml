@@ -1,0 +1,48 @@
+# CI del monorepo: en cada push y PR revisa el sistema (tipos, lint, build y tests de la base) y
+# que el sitio público compile. Los tests de la base levantan su propio Postgres con docker compose
+# (docker/compose.test.yml), igual que `pnpm db:test` en local.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  system:
+    name: Sistema (apps/system)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tipos
+        run: pnpm --filter @felinas/system typecheck
+      - name: Lint
+        run: pnpm --filter @felinas/system lint
+      - name: Build
+        run: pnpm --filter @felinas/system build
+      - name: Tests de la base (reglas de negocio y permisos)
+        run: pnpm --filter @felinas/system db:test
+
+  web:
+    name: Sitio público (apps/web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm --filter @felinas/web build

@@ -1,0 +1,26 @@
+# Postgres desechable para `pnpm db:test` (y CI): mismo init que docker/compose.yml, datos en memoria.
+# No toca la base de desarrollo (otro proyecto, otro puerto, sin volumen).
+name: felinas-test
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+      TZ: America/Bogota
+    ports:
+      - "54339:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - ../supabase:/supabase:ro
+    healthcheck:
+      # Por TCP: el servidor temporal que corre los scripts de init solo escucha por socket,
+      # así que esto no da "listo" hasta que terminaron las migraciones y el seed.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 90
