@@ -1,0 +1,4 @@
+# Vite pone hash en todo lo de /assets: caché inmutable. index.html queda sin caché larga
+# para que cada deploy llegue al instante.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

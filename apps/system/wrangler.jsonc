@@ -1,0 +1,10 @@
+{
+  // SPA de Vite servida como Worker de solo assets: no hay código de servidor, todo va contra Supabase.
+  "name": "felinas-system",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Las rutas de TanStack Router (/admin/activity, /login…) no existen como archivo: devuelven index.html.
+    "not_found_handling": "single-page-application"
+  }
+}
