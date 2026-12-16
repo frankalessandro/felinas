@@ -20,6 +20,16 @@ Zona horaria de negocio: `America/Bogota`. Todos los timestamps son `timestamptz
 | `20260929000005_payments_and_onboarding_rpcs` | pagos, `set_plan_price`, `complete_onboarding`, `update_my_profile` |
 | `20260929000006_admin_analytics` | RPCs de analítica admin |
 | `20260929000007_real_catalog_seed` | reemplaza la demo por el catálogo real (categorías, tipos, planes, horario de ejemplo) |
+| `20261119000001_super_admin_and_role_guards` | super admin (`is_super`, `super_admin_emails`), guardas de rol en `protect_profile_fields`/`approve_user`, quita al desarrollador de reservas y analíticas (`is_student`), `student_contacts` para el profe |
+| `20261119000002_audit_log` | tabla `audit_log` (solo lectura para admins) escrita por triggers: aprobaciones, roles, estados, pagos y anulaciones, planes asignados/congelados/cancelados/precio, clases canceladas |
+
+## Tests de la base (`pnpm db:test`)
+
+`scripts/db-test.sh` levanta un Postgres desechable (`docker/compose.test.yml`, en memoria y en otro puerto, sin tocar la base de desarrollo), aplica estas migraciones, `seed.sql` y los usuarios de prueba, y corre cada `tests/*.test.sql` dentro de una transacción que se revierte. Corre también en CI (`.github/workflows/ci.yml`).
+
+- `tests/_helpers.sql`: aserciones (`test.eq`, `test.ok`, `test.throws(sql, hint)`, `test.denied`), cambio de usuario (`test.as_user`, `test.as_postgres`) y fixtures (`test.make_session`, `test.give_plan`). Las fechas caen en el mes siguiente para no depender del día.
+- Un archivo por área: reservas, asistencia/consumo, límites de plan, pagos, roles y auditoría.
+- **Cada regla de negocio nueva o RPC que cambie lleva su test.** `pnpm db:test 03_plans` corre solo los archivos que coinciden; `KEEP_DB=1` deja la base arriba (puerto 54339) para revisar.
 
 ## Fase 2 (2026-09-29): resumen
 
@@ -30,7 +40,7 @@ Reglas:
 - **Cupo por categoría:** si el plan tiene filas en `plan_category_quotas`, se cuentan reservas `booked` futuras + asistencias consumidas de esa categoría en esa instancia de plan. Sin filas, solo aplica el total.
 - **Congelar:** `freeze_plan` bloquea nuevas reservas con ese plan (`PLAN_FROZEN`); las reservas futuras ya existentes se conservan. `unfreeze_plan` suma los días calendario congelados a `expires_on` y a `frozen_days`. El cron de vencimiento no vence planes congelados.
 - **Pagos:** `payments` se vincula opcionalmente a un `student_plan`; solo los pagos no anulados y vinculados cuentan en `student_plan_balances`. `payments.notes` lo puede leer la alumna (es su fila): no poner notas internas ahí.
-- **Desarrollador:** `profiles.is_developer` solo lo cambia `postgres` (el trigger lo impide incluso a admins; `admin_emails.is_developer` tiene el `INSERT/UPDATE` de columna revocado). Mantiene `role=admin` pero `is_student_or_dev(uuid)` le permite actuar como alumna (reservar, recibir planes/pagos, aparecer en `admin_subscriptions_overview` si tiene plan ese mes).
+- **Desarrollador:** reemplazado el 2026-11-19 por super admin / admin (ver `20261119000001_super_admin_and_role_guards` y la sección 4 de `CLAUDE.md`). `is_developer` pasó a ser `is_super` e `is_student_or_dev` se eliminó.
 - **Onboarding:** `onboarded_at`, `data_consent_at`, `image_consent`, `image_consent_at` solo cambian vía `complete_onboarding` / `update_my_profile` (bandera `app.profile_rpc`). El resto de campos del perfil siguen editables por la dueña.
 
 ### RPCs nuevas / cambiadas (fase 2)
@@ -42,7 +52,7 @@ Reglas:
 | `renew_plans_bulk(p_student_plan_ids uuid[], p_month date) → int` | admin | renueva para `p_month` (null = mes actual); omite ya renovados o no disponibles; devuelve cuántos creó | `INVALID_MONTH` |
 | `freeze_plan(p_student_plan_id, p_reason default null) → student_plans` / `unfreeze_plan(p_student_plan_id) → student_plans` | admin | ver reglas | `STUDENT_PLAN_NOT_FOUND`, `PLAN_EXPIRED`, `ALREADY_FROZEN`, `NOT_FROZEN` |
 | `save_plan(..., p_class_type_ids, p_category_quotas jsonb default null, p_validity plan_validity default null) → plans` | admin | **cambió**: `p_category_quotas` = `[{"category_id","max_classes"}]` (null = no tocar, `[]` = borrar). `p_validity` null = `calendar_month` al crear / sin cambio al editar | `INVALID_QUOTA`, `CATEGORY_NOT_FOUND` |
-| `book_session(p_session_id)` | alumna activa **o desarrollador** | **cambió**: nuevos hints | `PLAN_FROZEN`, `CATEGORY_QUOTA_REACHED` (además de los anteriores) |
+| `book_session(p_session_id)` | alumna activa | **cambió**: nuevos hints | `PLAN_FROZEN`, `CATEGORY_QUOTA_REACHED` (además de los anteriores) |
 | `admin_add_student_to_session(p_session_id, p_student_id, p_student_plan_id default null, p_force default false)` | admin | **cambió**: `p_force` (default false) permite saltarse congelación y cupos por categoría; sin `p_force` lanza los hints nuevos | `PLAN_FROZEN`, `CATEGORY_QUOTA_REACHED` |
 | `generate_month_sessions(p_month date) → int` | admin | sesiones de todo el mes desde horarios activos/vigentes (incluye días pasados del mes); idempotente | `INVALID_MONTH` |
 | `register_payment(p_student_id, p_amount, p_method, p_student_plan_id default null, p_paid_on default null, p_reference default null, p_notes default null, p_receipt_path default null) → payments` | admin | `p_receipt_path` debe empezar por `<student_id>/` | `STUDENT_NOT_FOUND`, `INVALID_AMOUNT`, `PLAN_NOT_FOUND`, `INVALID_RECEIPT_PATH` |

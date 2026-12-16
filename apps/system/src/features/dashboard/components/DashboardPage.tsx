@@ -58,7 +58,8 @@ export function DashboardPage() {
   const outstanding = useQuery(outstandingBalanceQuery())
 
   const weekSessions = week.data ?? []
-  const atRisk = countAtRisk(weekSessions, Date.now())
+  // "En riesgo" respecto del momento en que se trajeron las clases, para que el render sea puro.
+  const atRisk = countAtRisk(weekSessions, week.dataUpdatedAt)
 
   return (
     <div className="flex flex-col gap-6">

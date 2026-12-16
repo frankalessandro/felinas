@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query'
 import { useRouter } from '@tanstack/react-router'
-import { sileo } from 'sileo'
+import { toast } from '@/lib/toast'
 import { getErrorMessage } from '@/lib/errors'
 import { signInWithGoogle, signOut } from '../api/auth.api'
 import { profileQuery, sessionQuery } from '../queries'
@@ -18,7 +18,7 @@ export function useCurrentProfile(): Profile {
 export function useGoogleSignIn() {
   return useMutation({
     mutationFn: signInWithGoogle,
-    onError: (error) => sileo.error({ title: 'No pudimos iniciar sesión', description: getErrorMessage(error) }),
+    onError: (error) => toast.error({ title: 'No pudimos iniciar sesión', description: getErrorMessage(error) }),
   })
 }
 
@@ -27,6 +27,6 @@ export function useSignOut() {
   return useMutation({
     mutationFn: signOut,
     onSuccess: () => router.navigate({ to: '/login' }),
-    onError: (error) => sileo.error({ title: 'No pudimos cerrar sesión', description: getErrorMessage(error) }),
+    onError: (error) => toast.error({ title: 'No pudimos cerrar sesión', description: getErrorMessage(error) }),
   })
 }

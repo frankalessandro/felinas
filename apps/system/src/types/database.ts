@@ -67,20 +67,50 @@ export type Database = {
           },
         ]
       }
-      admin_emails: {
+      audit_log: {
         Row: {
-          email: string
-          is_developer: boolean | null
+          action: string
+          actor_id: string | null
+          created_at: string
+          details: Json
+          entity_id: string | null
+          id: number
+          target_profile_id: string | null
         }
         Insert: {
-          email: string
-          is_developer?: boolean | null
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          id?: never
+          target_profile_id?: string | null
         }
         Update: {
-          email?: string
-          is_developer?: boolean | null
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          details?: Json
+          entity_id?: string | null
+          id?: never
+          target_profile_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "audit_log_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audit_log_target_profile_id_fkey"
+            columns: ["target_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       attendance: {
         Row: {
@@ -743,7 +773,7 @@ export type Database = {
           id: string
           image_consent: boolean | null
           image_consent_at: string | null
-          is_developer: boolean
+          is_super: boolean
           onboarded_at: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
@@ -763,7 +793,7 @@ export type Database = {
           id: string
           image_consent?: boolean | null
           image_consent_at?: string | null
-          is_developer?: boolean
+          is_super?: boolean
           onboarded_at?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
@@ -783,7 +813,7 @@ export type Database = {
           id?: string
           image_consent?: boolean | null
           image_consent_at?: string | null
-          is_developer?: boolean
+          is_super?: boolean
           onboarded_at?: string | null
           phone?: string | null
           role?: Database["public"]["Enums"]["user_role"]
@@ -1019,6 +1049,18 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      super_admin_emails: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
       }
       teachers: {
         Row: {
@@ -1392,7 +1434,7 @@ export type Database = {
           id: string
           image_consent: boolean | null
           image_consent_at: string | null
-          is_developer: boolean
+          is_super: boolean
           onboarded_at: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
@@ -1531,7 +1573,7 @@ export type Database = {
           id: string
           image_consent: boolean | null
           image_consent_at: string | null
-          is_developer: boolean
+          is_super: boolean
           onboarded_at: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]
@@ -1584,7 +1626,8 @@ export type Database = {
       }
       is_active_user: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
-      is_student_or_dev: { Args: { p_profile_id: string }; Returns: boolean }
+      is_student: { Args: { p_profile_id: string }; Returns: boolean }
+      is_super: { Args: never; Returns: boolean }
       mark_attendance: {
         Args: {
           p_booking_id: string
@@ -1740,6 +1783,15 @@ export type Database = {
         }
       }
       teaches_session: { Args: { p_session_id: string }; Returns: boolean }
+      student_contacts: {
+        Args: { p_ids: string[] }
+        Returns: {
+          avatar_url: string
+          full_name: string
+          id: string
+          phone: string
+        }[]
+      }
       unfreeze_plan: {
         Args: { p_student_plan_id: string }
         Returns: {
@@ -1786,7 +1838,7 @@ export type Database = {
           id: string
           image_consent: boolean | null
           image_consent_at: string | null
-          is_developer: boolean
+          is_super: boolean
           onboarded_at: string | null
           phone: string | null
           role: Database["public"]["Enums"]["user_role"]

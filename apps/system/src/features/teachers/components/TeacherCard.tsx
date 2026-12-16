@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
   IconButton,
 } from '@/components/ui'
-import { getClassStyleIcon } from '@/features/classes/components/ClassStyleIcon'
+import { getClassStyleIcon } from '@/features/classes/styleIcon'
 import { cn } from '@/lib/cn'
 import { getInstagramUrl, getTeacherColor, getTeacherStyles, getTeacherWeek } from '../lib'
 import type { TeacherWithSchedules } from '../types'

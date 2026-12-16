@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { sileo } from 'sileo'
+import { toast } from '@/lib/toast'
 import { sessionKeys } from '@/features/schedule/queries'
 import { studentPlanKeys } from '@/features/student-plan/queries'
 import { bookSession, cancelBooking } from '../api/bookings.api'
@@ -25,15 +25,15 @@ export function useBookSession() {
     onSuccess: (booking) => {
       if (booking.status === 'waitlist') {
         const position = booking.waitlist_position
-        sileo.info({
+        toast.info({
           title: 'Estás en lista de espera',
           description: position ? `Vas en el puesto ${position}. Te avisamos si se libera un cupo.` : 'Te avisamos si se libera un cupo.',
         })
         return
       }
-      sileo.success({ title: '¡Reservada!', description: 'Te esperamos. Puedes cancelar gratis hasta que empiece.' })
+      toast.success({ title: '¡Reservada!', description: 'Te esperamos. Puedes cancelar gratis hasta que empiece.' })
     },
-    onError: (error) => sileo.error({ title: 'No pudimos reservar', description: getBookingErrorMessage(error) }),
+    onError: (error) => toast.error({ title: 'No pudimos reservar', description: getBookingErrorMessage(error) }),
     onSettled: invalidate,
   })
 }
@@ -55,9 +55,9 @@ export function useCancelBooking() {
     },
     onError: (error, _bookingId, context) => {
       context?.snapshot.forEach(([key, data]) => queryClient.setQueryData(key, data))
-      sileo.error({ title: 'No pudimos cancelar', description: getBookingErrorMessage(error) })
+      toast.error({ title: 'No pudimos cancelar', description: getBookingErrorMessage(error) })
     },
-    onSuccess: () => sileo.success({ title: 'Reserva cancelada', description: 'No se descontó ninguna clase de tu plan.' }),
+    onSuccess: () => toast.success({ title: 'Reserva cancelada', description: 'No se descontó ninguna clase de tu plan.' }),
     onSettled: invalidate,
   })
 }

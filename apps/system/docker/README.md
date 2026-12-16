@@ -27,7 +27,7 @@ select * from public.profiles;               -- solo ve lo suyo
 select dev.logout();                         -- vuelve a postgres
 ```
 
-Usuarios ficticios (`init/20-dev-users.sql`): `admin@felinas.test`, `profe@felinas.test` (vinculada a Angélica), `alumna1`, `alumna2`, `alumna3` (activas, con cumpleaños este mes) y `pendiente@felinas.test`.
+Usuarios ficticios (`init/20-dev-users.sql`): `admin@felinas.test` (super admin), `admin2@felinas.test` (admin normal: no puede dar admin ni tocar a otros admins), `profe@felinas.test` (vinculada a Angélica), `alumna1`, `alumna2`, `alumna3` (activas, con cumpleaños este mes) y `pendiente@felinas.test`.
 
 ## Usar la app contra este Postgres (`pnpm dev`)
 

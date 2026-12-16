@@ -2,12 +2,11 @@ import { LogOut } from 'lucide-react'
 import { Avatar } from '@/components/ui'
 import { useCurrentProfile, useSignOut } from '@/features/auth/hooks/useAuth'
 import { ROLE_LABEL } from '@/features/auth/roles'
-import { useEffectiveRole } from '@/features/dev/effectiveRole'
 import { cn } from '@/lib/cn'
 
 export function UserBadge({ className }: { className?: string }) {
   const profile = useCurrentProfile()
-  const role = useEffectiveRole(profile)
+  const role = profile.role
   const name = profile.full_name ?? profile.email ?? 'Felina'
   return (
     <div className={cn('flex min-w-0 items-center gap-3', className)}>

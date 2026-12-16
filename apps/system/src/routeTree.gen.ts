@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
-import { Route as BetaRouteImport } from './routes/beta'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PendingRouteImport } from './routes/pending'
@@ -20,6 +19,7 @@ import { Route as AppAdminRouteRouteImport } from './routes/_app/admin/route'
 import { Route as AppStudentRouteRouteImport } from './routes/_app/student/route'
 import { Route as AppTeacherRouteRouteImport } from './routes/_app/teacher/route'
 import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
+import { Route as AppAdminActivityRouteImport } from './routes/_app/admin/activity'
 import { Route as AppAdminAgendaRouteImport } from './routes/_app/admin/agenda'
 import { Route as AppAdminAttendanceRouteImport } from './routes/_app/admin/attendance'
 import { Route as AppAdminClassesRouteImport } from './routes/_app/admin/classes'
@@ -47,11 +47,6 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BetaRoute = BetaRouteImport.update({
-  id: '/beta',
-  path: '/beta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -92,6 +87,11 @@ const AppTeacherRouteRoute = AppTeacherRouteRouteImport.update({
 const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppAdminRouteRoute,
+} as any)
+const AppAdminActivityRoute = AppAdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
   getParentRoute: () => AppAdminRouteRoute,
 } as any)
 const AppAdminAgendaRoute = AppAdminAgendaRouteImport.update({
@@ -193,7 +193,6 @@ const AppAdminStudentsStudentIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/beta': typeof BetaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
@@ -201,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AppAdminRouteRouteWithChildren
   '/student': typeof AppStudentRouteRouteWithChildren
   '/teacher': typeof AppTeacherRouteRouteWithChildren
+  '/admin/activity': typeof AppAdminActivityRoute
   '/admin/agenda': typeof AppAdminAgendaRoute
   '/admin/attendance': typeof AppAdminAttendanceRoute
   '/admin/classes': typeof AppAdminClassesRoute
@@ -224,11 +224,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/beta': typeof BetaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
   '/showcase': typeof ShowcaseRoute
+  '/admin/activity': typeof AppAdminActivityRoute
   '/admin/agenda': typeof AppAdminAgendaRoute
   '/admin/attendance': typeof AppAdminAttendanceRoute
   '/admin/classes': typeof AppAdminClassesRoute
@@ -253,7 +253,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
-  '/beta': typeof BetaRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/pending': typeof PendingRoute
@@ -261,6 +260,7 @@ export interface FileRoutesById {
   '/_app/admin': typeof AppAdminRouteRouteWithChildren
   '/_app/student': typeof AppStudentRouteRouteWithChildren
   '/_app/teacher': typeof AppTeacherRouteRouteWithChildren
+  '/_app/admin/activity': typeof AppAdminActivityRoute
   '/_app/admin/agenda': typeof AppAdminAgendaRoute
   '/_app/admin/attendance': typeof AppAdminAttendanceRoute
   '/_app/admin/classes': typeof AppAdminClassesRoute
@@ -286,7 +286,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/beta'
     | '/login'
     | '/onboarding'
     | '/pending'
@@ -294,6 +293,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/student'
     | '/teacher'
+    | '/admin/activity'
     | '/admin/agenda'
     | '/admin/attendance'
     | '/admin/classes'
@@ -317,11 +317,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/beta'
     | '/login'
     | '/onboarding'
     | '/pending'
     | '/showcase'
+    | '/admin/activity'
     | '/admin/agenda'
     | '/admin/attendance'
     | '/admin/classes'
@@ -345,7 +345,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
-    | '/beta'
     | '/login'
     | '/onboarding'
     | '/pending'
@@ -353,6 +352,7 @@ export interface FileRouteTypes {
     | '/_app/admin'
     | '/_app/student'
     | '/_app/teacher'
+    | '/_app/admin/activity'
     | '/_app/admin/agenda'
     | '/_app/admin/attendance'
     | '/_app/admin/classes'
@@ -378,7 +378,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
-  BetaRoute: typeof BetaRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
   PendingRoute: typeof PendingRoute
@@ -399,13 +398,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/beta': {
-      id: '/beta'
-      path: '/beta'
-      fullPath: '/beta'
-      preLoaderRoute: typeof BetaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -462,6 +454,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppAdminRouteRoute
+    }
+    '/_app/admin/activity': {
+      id: '/_app/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AppAdminActivityRouteImport
       parentRoute: typeof AppAdminRouteRoute
     }
     '/_app/admin/agenda': {
@@ -614,6 +613,7 @@ const AppAdminStudentsRouteWithChildren =
   AppAdminStudentsRoute._addFileChildren(AppAdminStudentsRouteChildren)
 
 interface AppAdminRouteRouteChildren {
+  AppAdminActivityRoute: typeof AppAdminActivityRoute
   AppAdminAgendaRoute: typeof AppAdminAgendaRoute
   AppAdminAttendanceRoute: typeof AppAdminAttendanceRoute
   AppAdminClassesRoute: typeof AppAdminClassesRoute
@@ -627,6 +627,7 @@ interface AppAdminRouteRouteChildren {
 }
 
 const AppAdminRouteRouteChildren: AppAdminRouteRouteChildren = {
+  AppAdminActivityRoute: AppAdminActivityRoute,
   AppAdminAgendaRoute: AppAdminAgendaRoute,
   AppAdminAttendanceRoute: AppAdminAttendanceRoute,
   AppAdminClassesRoute: AppAdminClassesRoute,
@@ -696,7 +697,6 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
-  BetaRoute: BetaRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
   PendingRoute: PendingRoute,

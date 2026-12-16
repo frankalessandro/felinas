@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { sileo } from 'sileo'
+import { toast } from '@/lib/toast'
 import { useCurrentProfile } from '@/features/auth/hooks/useAuth'
 import { getErrorMessage } from '@/lib/errors'
 import { markAllNotificationsRead, markNotificationRead } from '../api/notifications.api'
@@ -37,7 +37,7 @@ function useMarkReadMutation<TVariables>(
       )
       queryClient.setQueryData<number>(notificationKeys.unread(profile.id), (count) => Math.max((count ?? 0) - delta, 0))
     },
-    onError: (error) => sileo.error({ title: 'No pudimos actualizar tus avisos', description: getErrorMessage(error) }),
+    onError: (error) => toast.error({ title: 'No pudimos actualizar tus avisos', description: getErrorMessage(error) }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: notificationKeys.all }),
   })
 }

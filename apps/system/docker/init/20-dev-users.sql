@@ -1,10 +1,12 @@
 -- Usuarios ficticios para pruebas (correos @felinas.test, nada real). Corre como postgres:
 -- auth.uid() es nulo, así que los triggers de protección lo tratan como llamada interna.
 
-insert into public.admin_emails (email) values ('admin@felinas.test') on conflict (email) do nothing;
+-- admin@ es la super admin (como oficial.felinas en producción); admin2@ es un admin normal.
+insert into public.super_admin_emails (email) values ('admin@felinas.test') on conflict (email) do nothing;
 
 insert into auth.users (id, email, raw_user_meta_data) values
-  ('00000000-0000-4000-8000-000000000001', 'admin@felinas.test',    '{"full_name": "Admin Prueba"}'),
+  ('00000000-0000-4000-8000-000000000001', 'admin@felinas.test',    '{"full_name": "Super Admin Prueba"}'),
+  ('00000000-0000-4000-8000-000000000003', 'admin2@felinas.test',   '{"full_name": "Admin Prueba"}'),
   ('00000000-0000-4000-8000-000000000002', 'profe@felinas.test',    '{"full_name": "Profe Prueba"}'),
   ('00000000-0000-4000-8000-000000000011', 'alumna1@felinas.test',  '{"full_name": "Alumna Uno"}'),
   ('00000000-0000-4000-8000-000000000012', 'alumna2@felinas.test',  '{"full_name": "Alumna Dos"}'),
@@ -12,15 +14,20 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-000000000014', 'pendiente@felinas.test', '{"full_name": "Registro Pendiente"}')
 on conflict (id) do nothing;
 
--- El trigger de auth.users ya creó los perfiles: el admin queda activo (está en admin_emails) y el resto pendiente.
+-- El trigger de auth.users ya creó los perfiles: la super admin queda activa (está en super_admin_emails)
+-- y el resto pendiente.
 update public.profiles
    set role = 'teacher', status = 'active', phone = '3000000002'
  where email = 'profe@felinas.test';
 
+update public.profiles
+   set role = 'admin', status = 'active', phone = '3000000003'
+ where email = 'admin2@felinas.test';
+
 -- Quienes ya ingresaron tienen el registro completo (si no, la app los manda al onboarding).
 update public.profiles
    set onboarded_at = now(), data_consent_at = now(), birth_date = coalesce(birth_date, date '1990-01-15'), phone = coalesce(phone, '3000000001')
- where email in ('admin@felinas.test', 'profe@felinas.test');
+ where email in ('admin@felinas.test', 'admin2@felinas.test', 'profe@felinas.test');
 
 -- Cumpleaños repartidos en el mes actual para probar la tarjeta "Felinas que cumplen este mes".
 update public.profiles p

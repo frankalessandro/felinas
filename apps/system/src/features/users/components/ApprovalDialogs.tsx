@@ -24,7 +24,7 @@ export function ApprovalDialogs({ request, onClose }: ApprovalDialogsProps) {
       open
       onOpenChange={(open) => !open && onClose()}
       title={`¿Dar acceso de admin a ${name}?`}
-      description="Un admin ve y modifica todo: alumnas, planes, asistencia, reportes y otros usuarios. Solo hazlo con personas de confianza."
+      description="Un admin opera toda la academia: agenda, alumnas, planes, pagos, asistencia, reportes y aprobación de profes y alumnas. Solo hazlo con personas de confianza; después solo tú puedes quitarle el rol."
       confirmLabel="Sí, hacer admin"
       tone="danger"
       onConfirm={() => approveAdmin.mutateAsync(profile.id).then(() => undefined, () => undefined)}

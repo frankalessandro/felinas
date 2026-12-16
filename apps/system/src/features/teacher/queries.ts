@@ -1,11 +1,10 @@
 import { queryOptions } from '@tanstack/react-query'
-import { getTeacherById, getTeacherByProfile, listActiveTeachers, listSessionNotes, listSessionRoster, listStudentBookings, listStudentNotes } from './api/teacher.api'
+import { getTeacherByProfile, listActiveTeachers, listSessionNotes, listSessionRoster, listStudentBookings, listStudentNotes } from './api/teacher.api'
 import { groupStudents } from './lib'
 
 export const teacherKeys = {
   all: ['teacher'] as const,
   me: (profileId: string) => [...teacherKeys.all, 'me', profileId] as const,
-  byId: (teacherId: string) => [...teacherKeys.all, 'by-id', teacherId] as const,
   roster: (sessionId: string) => [...teacherKeys.all, 'roster', sessionId] as const,
   sessionNotes: (sessionId: string) => [...teacherKeys.all, 'session-notes', sessionId] as const,
   students: (teacherId: string, fromIso: string) => [...teacherKeys.all, 'students', teacherId, fromIso] as const,
@@ -14,9 +13,6 @@ export const teacherKeys = {
 
 export const currentTeacherQuery = (profileId: string) =>
   queryOptions({ queryKey: teacherKeys.me(profileId), queryFn: () => getTeacherByProfile(profileId), staleTime: 5 * 60_000 })
-
-export const teacherByIdQuery = (teacherId: string) =>
-  queryOptions({ queryKey: teacherKeys.byId(teacherId), queryFn: () => getTeacherById(teacherId), staleTime: 5 * 60_000 })
 
 export const activeTeachersQuery = queryOptions({
   queryKey: [...teacherKeys.all, 'active-list'] as const,

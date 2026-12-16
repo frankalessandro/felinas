@@ -76,7 +76,7 @@ Cuando el usuario responda, deja la regla documentada en la sección 4 de este a
 - **Estado cliente:** Zustand solo para UI global mínima. Datos del servidor → TanStack Query. Filtros → URL.
 - **UI:** componentes propios con Tailwind. Radix **sin estilo** solo para primitivos con accesibilidad compleja (Dialog, Popover, Select, DropdownMenu).
 - **Calendario:** propio con `date-fns`. Sin FullCalendar ni librerías de calendario. Vista **mensual por defecto** y semanal como segunda vista (estado en la URL: `?view=month|week&date=yyyy-MM-dd`, ver `features/schedule/calendarSearch.ts`). Debe escalar a varias clases por día aunque hoy casi siempre haya una.
-- **Toasts:** `sileo`
+- **Toasts:** `sileo`, siempre a través de `toast` de `src/lib/toast.ts` (lo carga diferido para no inflar la primera pantalla). No importar `sileo` directo.
 
 > Supuesto: es una app autenticada aparte del sitio público `felinas-web` (Astro). Si se decide integrarla en ese repo, avisar antes de cambiar la estructura.
 
@@ -91,8 +91,15 @@ Cuando el usuario responda, deja la regla documentada en la sección 4 de este a
 - 2026-09-28: **Reservas:** reservar y cancelar libremente hasta el inicio de la clase. Con cupo lleno, la alumna entra en lista de espera y sube automáticamente cuando alguien cancela.
 - 2026-09-28: **Personalizadas:** las agenda el admin (asigna alumna(s), profe y hora). No se reservan desde la vista de alumna.
 - 2026-09-28: **Alta de usuarios:** registro libre con Google OAuth. La cuenta queda `pendiente` hasta que el admin la aprueba y le asigna rol (y plan si es alumna).
-- 2026-09-28: **Roles:** admin (Mae y el desarrollador), teacher, student.
-- 2026-09-29: **El desarrollador** (`frank.alessandro.roldan@gmail.com`, `profiles.is_developer`) puede entrar a los tres módulos (admin, profe, alumna) con un selector de vista. En vista profe elige qué profe "suplantar" (solo lectura de datos que admin ya puede ver).
+- 2026-11-19: **Roles** (reemplaza las reglas de "desarrollador" del 2026-09-28/29): un rol por cuenta (`admin`, `teacher`, `student`). La academia es de Mae.
+  - **Super admin** = la cuenta oficial `oficial.felinas@gmail.com` (`profiles.is_super`, sale de `super_admin_emails` y solo lo cambia postgres). Es la única que da o quita el rol admin y la única que modifica a otros admins.
+  - **Admin** = opera toda la academia igual que la super admin (agenda, asistencia, pagos, planes, reportes, aprobar profes y alumnas), pero no asigna admins ni toca a otros admins. Los admins son los que la super admin acepta (por ejemplo, la cuenta del desarrollador para monitorear).
+  - Nadie se cambia a sí mismo el rol ni el estado. Lo aplica el trigger `protect_profile_fields` y `approve_user`, no la pantalla.
+  - **Mae también es profe**, con otro correo y el rol `teacher`. No hay varios roles por cuenta.
+  - **Profe:** solo ve nombre, celular y foto de quienes reservaron en sus clases (RPC `student_contacts`), no la fila completa de `profiles`.
+  - **No hay rol staff/recepción** por ahora. Si llega, se agrega aparte.
+  - **Auditoría:** aprobaciones, cambios de rol/estado, pagos y anulaciones, planes (asignar, congelar, cancelar, precio) y clases canceladas quedan en `audit_log` (pantalla Admin → Actividad). Lo escriben triggers; nadie lo edita ni lo borra.
+  - No existe "ver como" otro rol en la app. Para probar roles se usan los usuarios de prueba de `docker/` (`admin@` = super admin, `admin2@` = admin, `profe@`, `alumna1-3@`).
 - 2026-09-29: **Mes calendario:** Mae organiza todo al inicio de cada mes. Los planes se asignan por mes calendario (vencen el último día del mes); los horarios cambian cada mes. Clases sobrantes al final del mes **se pierden** (no se acumulan). _Supuesto: si se asigna a mitad de mes, recibe el plan completo y vence igual a fin de mes; confirmar si se prorratea._
 - 2026-09-29: **Catálogo real (de felinas-web):** categorías Twerk y Urbano (Hip Hop/Breaking). Planes combo con cupo por categoría: Despierta 4 clases (3 Twerk + 1 Urbano) $120.000 · Instinto 6 (3+3) $165.000 · Alfa 8 (libre) $210.000 · Ruge y Fluye 12 (libre) $260.000. Twerk: Tic Toc 6 grupales $135.000 · Shake personalizado individual $200.000 · Jiggle personalizado intensivo $360.000. Urbano: Base 4 $130.000 · Intermedio 6 $180.000 · Plus 8 $225.000. Clase suelta: Twerk $30.000 · Urbano $35.000. Grupos de **máximo 6** personas.
 - 2026-09-29: **Congelar plan** es opcional: mientras está congelado no se puede reservar y, al descongelar, el vencimiento se corre los días congelados.
@@ -227,6 +234,7 @@ Organiza por **feature**, no por tipo de archivo.
 - [ ] Ninguna validación crítica vive solo en el cliente.
 - [ ] Fechas verificadas en zona America/Bogota.
 - [ ] Tipos de Supabase regenerados.
+- [ ] `pnpm db:test` pasa, y la regla o RPC nueva tiene su test en `supabase/tests/`.
 
 **Código**
 - [ ] Sin `any`, sin código muerto, sin `console.log`.

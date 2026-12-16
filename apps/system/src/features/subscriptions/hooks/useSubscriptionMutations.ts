@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { sileo } from 'sileo'
+import { toast } from '@/lib/toast'
 import { toAppError } from '@/lib/errors'
 import { toastError, toastSuccess } from '@/lib/mutationToasts'
 import { invalidateMoney } from '@/features/payments/invalidation'
@@ -18,7 +18,7 @@ export function useRenewPlan() {
     onError: async (error) => {
       const appError = toAppError(error)
       if (appError.code === 'ALREADY_RENEWED') {
-        sileo.info({ title: 'Este plan ya estaba renovado', description: 'Actualicé el tablero.' })
+        toast.info({ title: 'Este plan ya estaba renovado', description: 'Actualicé el tablero.' })
         await invalidateMoney(queryClient)
         return
       }

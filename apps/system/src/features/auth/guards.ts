@@ -1,7 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { redirect } from '@tanstack/react-router'
 import type { Session } from '@supabase/supabase-js'
-import { getEffectiveRole } from '@/features/dev/effectiveRole'
 import { profileQuery, sessionQuery } from './queries'
 import { isApproved, ROLE_HOME } from './roles'
 import type { Profile, UserRole } from './types'
@@ -43,6 +42,5 @@ export async function requireActiveUser(queryClient: QueryClient): Promise<AuthC
  * Este guard solo evita que alguien vea una pantalla que igual vendría vacía.
  */
 export function requireRole(profile: Profile, role: UserRole): void {
-  const effectiveRole = getEffectiveRole(profile)
-  if (effectiveRole !== role) throw redirect({ to: ROLE_HOME[effectiveRole] })
+  if (profile.role !== role) throw redirect({ to: ROLE_HOME[profile.role] })
 }

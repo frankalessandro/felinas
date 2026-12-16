@@ -34,14 +34,23 @@ function matches(profile: UserProfile, term: string): boolean {
 interface UserRowProps {
   profile: UserProfile
   isSelf: boolean
+  /** La cuenta actual es la super admin: puede dar admin y modificar a otros admins. */
+  actorIsSuper: boolean
   onChangeRole: (role: UserRole) => void
   onToggleStatus: () => void
 }
 
-function UserRow({ profile, isSelf, onChangeRole, onToggleStatus }: UserRowProps) {
+function UserRow({ profile, isSelf, actorIsSuper, onChangeRole, onToggleStatus }: UserRowProps) {
   const name = profile.full_name ?? profile.email ?? 'Sin nombre'
   const status = STATUS_LABELS[profile.status]
   const canToggle = profile.status !== 'pending'
+  // Igual que la base: nadie se toca a sí mismo y un admin normal no toca a otros admins.
+  const locked = isSelf || (!actorIsSuper && profile.role === 'admin')
+  const roleBadge = profile.is_super ? (
+    <Badge tone="dorado">Super admin</Badge>
+  ) : (
+    <Badge tone={ROLE_TONES[profile.role]}>{ROLE_LABELS[profile.role]}</Badge>
+  )
 
   return (
     <li className={cn('flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 pr-2 transition hover:border-rosa/50', profile.status === 'inactive' && 'opacity-70')}>
@@ -53,22 +62,26 @@ function UserRow({ profile, isSelf, onChangeRole, onToggleStatus }: UserRowProps
         <p className="truncate text-xs text-fg-muted">{profile.email}</p>
       </div>
       <div className="hidden flex-wrap justify-end gap-1.5 sm:flex">
-        <Badge tone={ROLE_TONES[profile.role]}>{ROLE_LABELS[profile.role]}</Badge>
+        {roleBadge}
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
       <div className="flex flex-col items-end gap-1 sm:hidden">
-        <Badge tone={ROLE_TONES[profile.role]}>{ROLE_LABELS[profile.role]}</Badge>
+        {roleBadge}
         <Badge tone={status.tone}>{status.label}</Badge>
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <IconButton aria-label={`Acciones de ${name}`} disabled={isSelf}>
+          <IconButton
+            aria-label={locked && !isSelf ? `${name}: solo la super admin puede modificar administradores` : `Acciones de ${name}`}
+            title={locked && !isSelf ? 'Solo la super admin puede modificar administradores' : undefined}
+            disabled={locked}
+          >
             <MoreVertical className="size-5" aria-hidden />
           </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel>Cambiar rol a</DropdownMenuLabel>
-          <RoleMenuItems exclude={profile.role} onSelect={onChangeRole} />
+          <RoleMenuItems exclude={profile.role} canGrantAdmin={actorIsSuper} onSelect={onChangeRole} />
           {canToggle && (
             <>
               <DropdownMenuSeparator />
@@ -113,6 +126,7 @@ export function AllUsersTab({ users, onChangeRole }: AllUsersTabProps) {
               key={profile.id}
               profile={profile}
               isSelf={profile.id === current.id}
+              actorIsSuper={current.is_super}
               onChangeRole={(role) => onChangeRole(profile, role)}
               onToggleStatus={() => toggleStatus(profile)}
             />

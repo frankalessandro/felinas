@@ -1,29 +1,34 @@
 import { supabase } from '@/lib/supabase'
 import { unwrap, unwrapMaybe } from '@/lib/errors'
-import type { NewNoteInput, NoteWithSession, ProgressNote, RosterEntry, StudentBookingRow, Teacher } from '../types'
+import type { NewNoteInput, NoteWithSession, ProgressNote, RosterEntry, StudentBookingRow, StudentContact, Teacher } from '../types'
 
 export async function getTeacherByProfile(profileId: string): Promise<Teacher | null> {
   return unwrapMaybe(await supabase.from('teachers').select('*').eq('profile_id', profileId).is('deleted_at', null).maybeSingle())
-}
-
-export async function getTeacherById(teacherId: string): Promise<Teacher | null> {
-  return unwrapMaybe(await supabase.from('teachers').select('*').eq('id', teacherId).is('deleted_at', null).maybeSingle())
 }
 
 export async function listActiveTeachers(): Promise<Teacher[]> {
   return unwrap(await supabase.from('teachers').select('*').eq('active', true).is('deleted_at', null).order('full_name'))
 }
 
-const ROSTER_SELECT = `
-  id, status, waitlist_position, created_at,
-  student:profiles!bookings_student_id_fkey ( id, full_name, phone, avatar_url ),
-  attendance ( status )
-` as const
+/**
+ * El profe no lee `profiles` directo: `student_contacts` le devuelve solo nombre, celular y foto
+ * de quienes reservaron en sus clases. Para el admin devuelve lo mismo.
+ */
+async function getStudentContacts(ids: string[]): Promise<Map<string, StudentContact>> {
+  const unique = [...new Set(ids)]
+  if (unique.length === 0) return new Map()
+  const contacts = unwrap(await supabase.rpc('student_contacts', { p_ids: unique }))
+  return new Map(contacts.map((contact) => [contact.id, contact]))
+}
+
+const ROSTER_SELECT = 'id, status, waitlist_position, created_at, student_id, attendance ( status )' as const
 
 export async function listSessionRoster(sessionId: string): Promise<RosterEntry[]> {
-  return unwrap(
+  const rows = unwrap(
     await supabase.from('bookings').select(ROSTER_SELECT).eq('session_id', sessionId).neq('status', 'cancelled').order('created_at'),
   )
+  const contacts = await getStudentContacts(rows.map((row) => row.student_id))
+  return rows.map(({ student_id, ...row }) => ({ ...row, student: contacts.get(student_id) ?? null }))
 }
 
 /** Notas que este profe escribió en una sesión (RLS ya limita a las suyas). */
@@ -52,14 +57,11 @@ export async function createNote(input: NewNoteInput): Promise<ProgressNote> {
   )
 }
 
-const STUDENT_BOOKINGS_SELECT = `
-  student:profiles!bookings_student_id_fkey ( id, full_name, phone, avatar_url ),
-  session:class_sessions!inner ( starts_at, teacher_id, status )
-` as const
+const STUDENT_BOOKINGS_SELECT = 'student_id, session:class_sessions!inner ( starts_at, teacher_id, status )' as const
 
 /** Reservas confirmadas de sesiones de este profe desde `fromIso`. */
 export async function listStudentBookings(teacherId: string, fromIso: string): Promise<StudentBookingRow[]> {
-  return unwrap(
+  const rows = unwrap(
     await supabase
       .from('bookings')
       .select(STUDENT_BOOKINGS_SELECT)
@@ -68,4 +70,6 @@ export async function listStudentBookings(teacherId: string, fromIso: string): P
       .eq('session.status', 'scheduled')
       .gte('session.starts_at', fromIso),
   )
+  const contacts = await getStudentContacts(rows.map((row) => row.student_id))
+  return rows.map((row) => ({ student: contacts.get(row.student_id) ?? null, session: row.session }))
 }

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { sileo } from 'sileo'
+import { toast } from '@/lib/toast'
 import { getErrorMessage } from '@/lib/errors'
 import { markAttendance } from '../api/attendance.api'
 import { attendanceKeys, rosterQuery } from '../queries'
@@ -34,7 +34,7 @@ export function useMarkAttendance(sessionId: string) {
     },
     onError: (error, _input, context) => {
       queryClient.setQueryData(rosterKey, context?.previous)
-      sileo.error({ title: 'No se pudo marcar la asistencia', description: getErrorMessage(error) })
+      toast.error({ title: 'No se pudo marcar la asistencia', description: getErrorMessage(error) })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: attendanceKeys.all }),
   })

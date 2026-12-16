@@ -28,7 +28,7 @@ export function UsersPage({ tab, onTabChange }: UsersPageProps) {
       <PageHeader
         icon={ShieldCheck}
         title="Solicitudes y usuarios"
-        description="Aprueba cuentas nuevas y define su rol. También puedes desactivar cuentas o cambiar roles."
+        description="Aprueba cuentas nuevas y define su rol. También puedes desactivar cuentas o cambiar roles. Dar o quitar el rol admin es solo de la super admin."
       />
 
       <AsyncContent isLoading={query.isLoading} error={query.error} onRetry={() => query.refetch()}>

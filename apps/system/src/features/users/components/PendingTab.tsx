@@ -1,5 +1,6 @@
 import { ChevronDown, Mail } from 'lucide-react'
 import { Avatar, Button, DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger, EmptyState } from '@/components/ui'
+import { useCurrentProfile } from '@/features/auth/hooks/useAuth'
 import { formatters } from '@/lib/dates'
 import type { UserProfile, UserRole } from '../types'
 import { RoleMenuItems } from './RoleMenuItems'
@@ -10,6 +11,7 @@ interface PendingTabProps {
 }
 
 function PendingUserCard({ profile, onApprove }: { profile: UserProfile; onApprove: (role: UserRole) => void }) {
+  const current = useCurrentProfile()
   const name = profile.full_name ?? profile.email ?? 'Sin nombre'
   return (
     <div className="relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-line bg-surface p-4 pl-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
@@ -32,7 +34,7 @@ function PendingUserCard({ profile, onApprove }: { profile: UserProfile; onAppro
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <DropdownMenuLabel>Rol de la cuenta</DropdownMenuLabel>
-          <RoleMenuItems onSelect={onApprove} />
+          <RoleMenuItems canGrantAdmin={current.is_super} onSelect={onApprove} />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
