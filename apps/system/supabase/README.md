@@ -40,13 +40,7 @@ supabase link --project-ref <ref>      # el ref es el subdominio de VITE_SUPABAS
 pnpm db:status
 ```
 
-Hasta el 2026-12-15 las migraciones se aplicaban a mano (SQL Editor), así que la columna *Remote* de `db:status` puede salir vacía aunque producción ya las tenga. **No corras `db:push` en ese estado**: intentaría aplicar todo desde cero (y la `...0007` borra datos). Primero marca como aplicadas las que producción ya tiene (las 20 hasta `20260929000013`):
-
-```
-supabase migration repair --status applied 20260928000001 20260928000002 20260928000003 20260928000004 20260928000005 20260928000006 20260928000007 20260929000001 20260929000002 20260929000003 20260929000004 20260929000005 20260929000006 20260929000007 20260929000008 20260929000009 20260929000010 20260929000011 20260929000012 20260929000013
-pnpm db:status   # ahora solo deben faltar las de 20261119
-pnpm db:push
-```
+Desde el 2026-12-21 el historial de producción está alineado con `migrations/` (22 de 22, mismo SQL y mismos timestamps), así que `db:push` solo aplica lo nuevo. Si una migración se aplica por el MCP (`apply_migration`), queda con otro timestamp: hay que igualar su `version` en `supabase_migrations.schema_migrations` al del archivo.
 
 Si `db:status` muestra versiones remotas que no existen en `migrations/` (por ejemplo, si alguna se aplicó con otra herramienta que pone su propio timestamp), no las repares a ciegas: compara contenido primero.
 
@@ -83,8 +77,8 @@ Si `db:status` muestra versiones remotas que no existen en `migrations/` (por ej
 | `20260929000011_restore_developer_super_admin` | **datos**: desarrollador vuelve a super admin | **reemplazada** por `20261119000001` |
 | `20260929000012_month_birthdays` | `admin_month_birthdays` (reemplaza `admin_upcoming_birthdays`) | vigente |
 | `20260929000013_min_bookings` | mínimo de reservas por horario y sesión | vigente |
-| `20261119000001_super_admin_and_role_guards` | super admin / admin, guardas de rol, solo alumnas reservan, `student_contacts` para el profe | vigente — **pendiente en producción** |
-| `20261119000002_audit_log` | `audit_log` escrito por triggers | vigente — **pendiente en producción** |
+| `20261119000001_super_admin_and_role_guards` | super admin / admin, guardas de rol, solo alumnas reservan, `student_contacts` para el profe | vigente |
+| `20261119000002_audit_log` | `audit_log` escrito por triggers | vigente |
 
 ## Modelo de datos
 

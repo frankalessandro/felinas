@@ -21,13 +21,13 @@ Estado del panel (`apps/system`) para las primeras pruebas con usuarias reales. 
 
 **Bloqueantes (sin esto no arranca la beta)**
 
-- [ ] Aplicar en Supabase de producción `20261119000001_super_admin_and_role_guards.sql` y `20261119000002_audit_log.sql` con `pnpm db:push`, **antes** de desplegar el frontend (renombran `is_developer` y `admin_emails`). Antes del primer push: `supabase link` y `migration repair` de las 20 ya aplicadas (procedimiento exacto en `supabase/README.md` → *Primera vez con la CLI*). Verificado el 2026-12-15 contra el API: producción **no** las tiene (no existen `audit_log`, `super_admin_emails` ni `is_super()`; sigue `admin_emails`).
+- [x] 2026-12-21: aplicadas en producción `20260929000013_min_bookings`, `20261119000001_super_admin_and_role_guards` y `20261119000002_audit_log`; historial alineado (22 de 22).
 - [x] 2026-12-15: CLI de Supabase en el repo (`supabase/config.toml`, scripts `db:status`, `db:push`, `db:types`) y flujo documentado en `supabase/README.md`. Falta hacer el `link` (necesita tu login de Supabase).
-- [ ] Verificar que la versión de Postgres del proyecto coincide con `config.toml` (17); `supabase link` avisa si no.
-- [ ] Verificar en producción que `oficial.felinas@gmail.com` quedó con `is_super = true` y que no hay otra cuenta admin que no corresponda.
+- [x] 2026-12-21: Postgres de producción es 17.6, coincide con `config.toml` (17).
+- [x] 2026-12-21: en producción `oficial.felinas@gmail.com` es la única super admin; la otra cuenta admin es la del desarrollador, sin `is_super`.
 - [ ] Desplegar el panel en Cloudflare Workers (`wrangler deploy`) con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` como variables del build. `VITE_USE_LOCAL_DB` no debe existir allí.
 - [ ] Supabase Auth: agregar el dominio del panel en *Site URL* / *Redirect URLs*, y el origen en las credenciales OAuth de Google. Hoy `redirectTo` es `window.location.origin`.
-- [ ] Confirmar que `pg_cron` corre `expire-student-plans` (diario 05:05 UTC) en el proyecto de producción.
+- [x] 2026-12-21: `pg_cron` corre `expire-student-plans` (diario 05:05 UTC) en producción, última corrida correcta.
 - [ ] Cargar el horario de diciembre/enero desde la app (Clases → Horarios → generar sesiones). Las migraciones solo sembraron el catálogo y el calendario de octubre.
 
 **Reglas de negocio por confirmar con la academia** (ver CLAUDE.md §2 y §4)

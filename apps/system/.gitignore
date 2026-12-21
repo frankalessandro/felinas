@@ -31,3 +31,6 @@ dist-ssr
 # tanstack router
 # (routeTree.gen.ts se versiona)
 .tanstack/
+
+# Estado local de la CLI de Supabase
+supabase/.temp/
