@@ -20,7 +20,7 @@ export function StudentCell({ row }: { row: SubscriptionRow }) {
           to="/admin/students/$studentId"
           params={{ studentId: row.studentId }}
           search={{ tab: 'plans' }}
-          className="truncate font-display text-sm font-bold leading-tight hover:text-rosa-hover"
+          className="-my-2 truncate py-2 font-display text-sm font-bold leading-tight hover:text-rosa-hover"
         >
           {row.fullName}
         </Link>

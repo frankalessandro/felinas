@@ -53,7 +53,7 @@ function ClassTypeCard({ classType, category, onEdit, onArchive }: ClassTypeCard
         <span aria-hidden className="absolute -right-10 -top-10 -z-10 size-40 rounded-full opacity-50 blur-3xl" style={{ backgroundColor: classType.color }} />
         <div className="flex items-center gap-3 pr-10">
           <ClassStyleIcon name={classType.name} />
-          <h3 className="truncate font-display text-xl font-black leading-tight tracking-tight">{classType.name}</h3>
+          <h3 className="line-clamp-2 min-w-0 break-words font-display text-xl font-black leading-tight tracking-tight">{classType.name}</h3>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {category && <Badge color={category.color}>{category.name}</Badge>}

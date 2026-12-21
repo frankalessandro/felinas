@@ -50,7 +50,8 @@ export function Avatar({ name, src, size = 'md', className }: AvatarProps) {
       )}
     >
       {showImage ? (
-        <img src={src ?? undefined} alt="" className="size-full object-cover" onError={() => setFailedSrc(src ?? null)} />
+        // Google rechaza a ratos sus fotos de perfil si la petición lleva referrer.
+        <img src={src ?? undefined} alt="" referrerPolicy="no-referrer" className="size-full object-cover" onError={() => setFailedSrc(src ?? null)} />
       ) : (
         <span aria-hidden>{getInitials(name)}</span>
       )}

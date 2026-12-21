@@ -35,7 +35,7 @@ export function TeacherStudents({ teacher }: { teacher: Teacher }) {
                 <button
                   type="button"
                   onClick={() => setSelected(student)}
-                  className="flex min-h-11 flex-1 items-center gap-3 rounded-xl text-left"
+                  className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-xl text-left"
                   aria-label={`Ver notas de ${name}`}
                 >
                   <Avatar name={name} src={student.avatar_url} size="lg" />
@@ -45,7 +45,7 @@ export function TeacherStudents({ teacher }: { teacher: Teacher }) {
                       {classesBooked === 1 ? '1 clase' : `${classesBooked} clases`} contigo · {new Date(lastClassAt) > new Date() ? 'próxima' : 'última'} {formatters.shortDate(lastClassAt)}
                     </span>
                   </span>
-                  <ChevronRight className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+                  <ChevronRight className="hidden size-4 shrink-0 sm:block text-fg-subtle" aria-hidden />
                 </button>
                 <StudentContactActions phone={student.phone} name={name} />
               </li>

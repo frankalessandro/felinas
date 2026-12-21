@@ -71,7 +71,7 @@ function OccupancyTab({ from, to }: { from: string; to: string }) {
           </div>
           <InsightsCard insights={insights} />
           <OccupancyHeatmap cells={cells} />
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <OccupancyBars icon={Shapes} title="Por categoría" description="Twerk, Urbano… según la categoría de cada estilo." bars={categoryBars} />
             <OccupancyBars icon={CalendarClock} title="Por tipo de clase" description="Ordenado de más a menos llena." bars={classTypeBars} />
             <OccupancyBars icon={UserRound} title="Por profesor" description="Ocupación de las clases de cada profe." bars={getBars(rows, 'teacher')} />

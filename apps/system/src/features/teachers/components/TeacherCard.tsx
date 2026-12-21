@@ -104,7 +104,10 @@ export function TeacherCard({ teacher, onOpen, onEdit, onToggleActive }: Teacher
       <div className="pointer-events-none relative flex flex-1 flex-col gap-4 px-5 pb-5">
         <div className="-mt-12 flex items-end gap-3">
           <span className="rounded-full p-1 shadow-lg" style={{ backgroundColor: color }}>
-            <Avatar name={teacher.full_name} src={teacher.photo_url} size="xl" className="size-24 border-4 border-surface text-3xl" />
+            {/* Las iniciales llevan fondo translúcido: sin esta base se perderían sobre el color de la profe. */}
+            <span className="grid rounded-full bg-surface p-1">
+              <Avatar name={teacher.full_name} src={teacher.photo_url} size="xl" className="size-22 text-3xl" />
+            </span>
           </span>
           <div className="min-w-0 pb-1">
             {!teacher.active && <p className="text-[11px] font-bold uppercase tracking-widest text-warn">Inactiva</p>}

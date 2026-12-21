@@ -57,7 +57,7 @@ export function WeekGrid({ weekStart, events, highlights = NO_HIGHLIGHTS, onHigh
 
   return (
     <div className={cn('relative isolate max-h-[calc(100dvh-11rem)] min-h-96 overflow-auto rounded-2xl border border-line bg-surface shadow-card', className)}>
-      <div className="grid min-w-[42rem] grid-cols-[3.5rem_repeat(7,minmax(5.5rem,1fr))]">
+      <div className="grid min-w-[38.5rem] grid-cols-[3.5rem_repeat(7,minmax(5rem,1fr))]">
         <div className="sticky left-0 top-0 z-30 border-b border-r border-line bg-surface-2" />
         {days.map((day) => {
           const isToday = isSameAcademyDay(day, now)
@@ -184,9 +184,12 @@ function EventBlock({ item, bodyHeight, onClick }: EventBlockProps) {
         boxShadow: `inset 3px 0 0 ${event.color}`,
       }}
     >
-      <span className={cn('truncate pl-1 font-display text-xs font-bold leading-tight', cancelled && 'line-through')}>{event.title}</span>
-      <span className="truncate pl-1 text-[11px] font-medium tabular-nums text-fg-muted">{formatters.timeRange(event.startsAt, event.endsAt)}</span>
-      {details && heightPx >= MIN_HEIGHT_FOR_DETAILS && <span className="truncate pl-1 text-fg-muted">{details}</span>}
+      <span className={cn('line-clamp-2 shrink-0 pl-1 font-display text-[11px] font-bold leading-tight tracking-tight xl:text-xs', cancelled && 'line-through')}>{event.title}</span>
+      <span className="truncate pl-1 text-[11px] font-medium tabular-nums text-fg-muted">
+        <span className="xl:hidden">{formatters.time(event.startsAt)}</span>
+        <span className="hidden xl:inline">{formatters.timeRange(event.startsAt, event.endsAt)}</span>
+      </span>
+      {details && heightPx >= MIN_HEIGHT_FOR_DETAILS && <span className="hidden truncate pl-1 text-fg-muted xl:block">{details}</span>}
       {heightPx >= MIN_HEIGHT_FOR_BAR &&
         (cancelled ? (
           <span className="mt-auto inline-flex items-center gap-1 pl-1 text-[10px] font-semibold text-danger">

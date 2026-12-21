@@ -23,7 +23,7 @@ export function SeatPips({ booked, capacity, color, compact = false, className }
   const tone = getCapacityTone(booked, capacity)
   const left = Math.max(capacity - booked, 0)
   return (
-    <div className={cn('flex items-center gap-2', className)}>
+    <div className={cn('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
       <span role="img" aria-label={`${booked} de ${capacity} cupos`} className="flex items-center gap-1">
         {Array.from({ length: capacity }, (_, i) => (
           <span
@@ -34,7 +34,7 @@ export function SeatPips({ booked, capacity, color, compact = false, className }
         ))}
       </span>
       {!compact && (
-        <span aria-hidden className={cn('text-[11px] font-semibold tabular-nums', textTone[tone])}>
+        <span aria-hidden className={cn('whitespace-nowrap text-[11px] font-semibold tabular-nums', textTone[tone])}>
           {left === 0 ? 'Llena' : left === 1 ? '1 cupo' : `${left} cupos`}
         </span>
       )}

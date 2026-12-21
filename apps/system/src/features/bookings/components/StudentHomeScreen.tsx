@@ -93,7 +93,7 @@ export function StudentHomeScreen() {
           accent={getFirstName(profile.full_name, profile.email)}
           description={capitalize(formatters.fullDate(now))}
           actions={
-            <div className="flex w-full items-center gap-3 sm:w-auto">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
               {!historyQuery.isPending && (
                 <StreakBadge count={progress.streak} active={progress.streak > 0 && progress.streakSafeThisWeek} className="shrink-0" />
               )}

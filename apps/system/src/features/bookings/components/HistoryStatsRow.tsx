@@ -22,7 +22,7 @@ export function HistoryStatsRow({ stats }: { stats: HistoryStats }) {
         tone="violeta"
         label="Tu estilo favorito"
         value={stats.favoriteStyle ?? '—'}
-        className="col-span-2 sm:col-span-1 [&_p.font-display]:truncate [&_p.font-display]:text-2xl"
+        className="col-span-2 sm:col-span-1 [&_p.font-display]:text-xl [&_p.font-display]:leading-tight"
       />
     </div>
   )

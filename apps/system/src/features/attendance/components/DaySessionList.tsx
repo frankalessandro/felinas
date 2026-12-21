@@ -20,7 +20,7 @@ function SessionCard({ session, selected, onSelect }: { session: SessionWithDeta
   const cancelled = session.status === 'cancelled'
   const color = session.class_type?.color ?? FALLBACK_COLOR
   return (
-    <li className="w-64 shrink-0 snap-start">
+    <li className="w-64 shrink-0 snap-start only:w-full sm:only:w-64">
       <button
         type="button"
         onClick={onSelect}

@@ -5,34 +5,40 @@ import { useCurrentProfile, useSignOut } from '@/features/auth/hooks/useAuth'
 import { ROLE_LABEL } from '@/features/auth/roles'
 import { cn } from '@/lib/cn'
 
+interface UserMenuProps {
+  /** Solo se ve la foto; el resto queda recortado por el ancho de la barra. */
+  compact?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
 /** Tarjeta de la usuaria al pie de la barra: abre un menú con perfil (alumna) y cerrar sesión. */
-export function UserMenu({ compact = false }: { compact?: boolean }) {
+export function UserMenu({ compact = false, onOpenChange }: UserMenuProps) {
   const profile = useCurrentProfile()
   const signOut = useSignOut()
   const navigate = useNavigate()
   const name = profile.full_name ?? profile.email ?? 'Felina'
 
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger
         aria-label={`Menú de ${name}`}
-        className={cn(
-          'flex min-h-12 items-center gap-3 rounded-xl text-left transition hover:bg-surface-2 data-[state=open]:bg-surface-2',
-          compact ? 'size-12 justify-center' : 'w-full px-2',
-        )}
+        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-[5.5px] text-left transition-colors hover:bg-surface-2 data-[state=open]:bg-surface-2"
       >
         <Avatar name={name} src={profile.avatar_url ?? undefined} size="md" className="ring-2 ring-rosa/30" />
-        {!compact && (
-          <>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{name}</span>
-              <span className="block truncate text-xs text-fg-subtle">{ROLE_LABEL[profile.role]}</span>
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-fg-subtle" aria-hidden />
-          </>
-        )}
+        <span
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-3 transition-opacity duration-150 motion-reduce:transition-none',
+            compact && 'opacity-0',
+          )}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{name}</span>
+            <span className="block truncate text-xs text-fg-subtle">{ROLE_LABEL[profile.role]}</span>
+          </span>
+          <ChevronsUpDown className="size-4 shrink-0 text-fg-subtle" aria-hidden />
+        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent side={compact ? 'right' : 'top'} align={compact ? 'end' : 'start'} className="w-60">
+      <DropdownMenuContent side="top" align="start" className="w-60">
         <DropdownMenuLabel className="normal-case tracking-normal">
           <span className="block truncate text-sm font-semibold text-fg">{name}</span>
           <span className="block truncate text-xs font-normal text-fg-subtle">{profile.email}</span>

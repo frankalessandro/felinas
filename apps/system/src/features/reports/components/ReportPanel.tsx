@@ -16,7 +16,7 @@ interface ReportPanelProps {
 /** Marco común de los bloques de Reportes: icono, título, descripción corta y contenido. */
 export function ReportPanel({ title, description, icon, tone = 'rosa', children, className }: ReportPanelProps) {
   return (
-    <section aria-label={title} className={cn('flex flex-col gap-5 rounded-2xl border border-line bg-surface/80 p-5 shadow-card', className)}>
+    <section aria-label={title} className={cn('flex min-w-0 flex-col gap-5 rounded-2xl border border-line bg-surface/80 p-5 shadow-card', className)}>
       <header className="flex items-start gap-3">
         <IconTile icon={icon} tone={tone} size="sm" className="mt-0.5" />
         <div className="min-w-0">

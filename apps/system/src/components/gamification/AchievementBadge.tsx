@@ -41,7 +41,7 @@ export function AchievementBadge({ icon: Icon, title, description, unlocked, pro
           {title}
           <span className="sr-only">{unlocked ? ' (desbloqueada)' : ' (bloqueada)'}</span>
         </p>
-        <p className="truncate text-xs text-fg-subtle">{description}</p>
+        <p className="text-xs text-fg-subtle">{description}</p>
         {!unlocked && progress && (
           <div className="mt-1.5 flex items-center gap-2">
             <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-3">

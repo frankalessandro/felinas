@@ -89,7 +89,7 @@ export function StatCard({ label, value, hint, icon, tone = 'default', trend, ch
     >
       <div className="flex items-center gap-2.5">
         {icon && <IconTile icon={icon} tone={toneToTile[tone]} size="sm" className="transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />}
-        <p className="min-w-0 truncate text-[13px] font-medium text-fg-muted">{label}</p>
+        <p className="min-w-0 hyphens-auto text-[13px] font-medium leading-tight text-fg-muted">{label}</p>
       </div>
       <div className="flex items-end justify-between gap-3">
         <p

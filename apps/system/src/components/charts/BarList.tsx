@@ -19,8 +19,8 @@ export function BarList({ items, color = 'var(--color-rosa)', className }: BarLi
     <ul className={className ?? 'flex flex-col gap-3'}>
       {items.map((item) => (
         <li key={item.key} className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate text-fg-muted">{item.label}</span>
+          <div className="flex items-start justify-between gap-3 text-sm">
+            <span className="min-w-0 text-fg-muted">{item.label}</span>
             <span className="shrink-0 font-semibold tabular-nums">{item.display}</span>
           </div>
           <div aria-hidden className="h-2 overflow-hidden rounded-full bg-surface-3">

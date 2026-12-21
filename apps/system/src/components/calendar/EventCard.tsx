@@ -73,7 +73,7 @@ export function EventCard({ event, onClick, action, className }: EventCardProps)
     <div
       style={{ ['--chip' as string]: event.color }}
       className={cn(
-        'group relative flex items-stretch gap-3 overflow-hidden rounded-2xl border border-line bg-surface p-3 shadow-card transition',
+        'group relative flex flex-wrap items-stretch gap-3 sm:flex-nowrap overflow-hidden rounded-2xl border border-line bg-surface p-3 shadow-card transition',
         'bg-[linear-gradient(100deg,color-mix(in_srgb,var(--chip)_9%,transparent),transparent_45%)]',
         'hover:border-[color-mix(in_srgb,var(--chip)_45%,var(--color-line))]',
         (cancelled || event.disabled) && 'opacity-60',
@@ -87,14 +87,14 @@ export function EventCard({ event, onClick, action, className }: EventCardProps)
           type="button"
           aria-label={describeEvent(event)}
           onClick={() => onClick(event)}
-          className="flex min-h-11 min-w-0 flex-1 flex-col justify-between gap-2 rounded-lg text-left active:scale-[.99]"
+          className="flex min-h-11 min-w-0 flex-1 basis-32 flex-col justify-between gap-2 rounded-lg text-left active:scale-[.99]"
         >
           {main}
         </button>
       ) : (
-        <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">{main}</div>
+        <div className="flex min-w-0 flex-1 basis-32 flex-col justify-between gap-2">{main}</div>
       )}
-      {action && <div className="flex shrink-0 items-center">{action}</div>}
+      {action && <div className="ml-auto flex shrink-0 items-center">{action}</div>}
     </div>
   )
 }

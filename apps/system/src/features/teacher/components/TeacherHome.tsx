@@ -58,7 +58,7 @@ export function TeacherHome({ teacher }: { teacher: Teacher }) {
           accent={getFirstName(profile.full_name) || getFirstName(teacher.full_name)}
           description="Tu función de hoy y cómo va tu mes en Felinas."
           actions={
-            <div className="flex w-full items-center gap-3 sm:w-auto">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
               {!progressPending && <GoalsChip reached={progress.goals.filter((goal) => goal.reached).length} total={progress.goals.length} className="shrink-0" />}
               <Link to="/teacher/agenda" className={buttonVariants({ size: 'lg', variant: 'secondary', className: 'flex-1 sm:flex-none' })}>
                 <CalendarDays className="size-5" aria-hidden />
@@ -69,8 +69,8 @@ export function TeacherHome({ teacher }: { teacher: Teacher }) {
         />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
           <AsyncContent isLoading={week.isLoading} error={week.error} onRetry={() => void week.refetch()}>
             <section aria-labelledby="teacher-today" className="flex flex-col gap-4">
               <SectionTitle id="teacher-today" icon={Sun} tone="rosa" title="Tus clases de hoy" description={today.length > 0 ? `${today.length} ${today.length === 1 ? 'clase' : 'clases'}` : undefined} />

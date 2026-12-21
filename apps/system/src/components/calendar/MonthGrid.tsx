@@ -168,13 +168,13 @@ function EventChip({ event, onClick }: { event: CalendarEvent; onClick?: (event:
       aria-label={describeEvent(event)}
       style={{ ['--chip' as string]: event.color }}
       className={cn(
-        'flex w-full min-w-0 items-center gap-1.5 rounded-md bg-surface-2 py-1 pl-1.5 pr-1 text-left text-[11px] leading-tight shadow-[inset_3px_0_0_var(--chip)] transition',
+        'flex min-h-9 w-full min-w-0 items-center gap-1.5 rounded-md bg-surface-2 py-1 pl-1.5 pr-1 text-left text-[11px] leading-tight shadow-[inset_3px_0_0_var(--chip)] transition',
         'hover:bg-[color-mix(in_srgb,var(--chip)_16%,var(--color-surface-2))] hover:shadow-[inset_3px_0_0_var(--chip),0_0_14px_-4px_var(--chip)] active:scale-[.98]',
         (cancelled || event.disabled) && 'opacity-55',
       )}
     >
-      <span className="hidden shrink-0 pl-1 font-semibold tabular-nums text-fg-muted lg:inline">{formatters.time(event.startsAt).replace(' ', '').toLowerCase()}</span>
-      <span className={cn('min-w-0 flex-1 truncate pl-1 font-semibold text-fg lg:pl-0', cancelled && 'line-through')}>{event.title}</span>
+      <span className="hidden shrink-0 pl-1 font-semibold tabular-nums text-fg-muted 2xl:inline">{formatters.time(event.startsAt).replace(' ', '').toLowerCase()}</span>
+      <span className={cn('line-clamp-2 min-w-0 flex-1 pl-1 font-semibold text-fg 2xl:pl-0', cancelled && 'line-through')}>{event.title}</span>
       {!cancelled && event.booked >= event.capacity && (
         <span aria-hidden className="shrink-0 rounded-sm bg-danger/20 px-1 text-[9px] font-bold uppercase text-danger">Llena</span>
       )}
